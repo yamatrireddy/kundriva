@@ -50,6 +50,7 @@ export const settingsSchema = z.strictObject({
   sunrise: z.enum(['upperLimb', 'discCentre']),
   place: placeSchema,
   lalKitabRuleSet: z.string().max(50),
+  navCollapsed: z.boolean(),
   autoBackup: z.boolean(),
   autoBackupKeep: z.number().int().min(1).max(30),
 })
@@ -58,7 +59,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'system', chartStyle: 'north', ayanamsa: 'lahiri', nodeType: 'mean', dashaYearDays: 365.25,
   panchangProvider: 'astronomy-engine', monthSystem: 'purnimanta', yearStart: 'chaitra', sunrise: 'upperLimb',
   place: { placeName: 'New Delhi, India', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata' },
-  lalKitabRuleSet: 'kundriva-condensed', autoBackup: true, autoBackupKeep: 7,
+  lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, autoBackup: true, autoBackupKeep: 7,
 }
 
 export const REPORT_KINDS = ['kundali', 'lalkitab', 'varshphal', 'matching'] as const
@@ -83,6 +84,8 @@ export const inputSchemas = {
   'matching:delete': byId,
   'panchang:day': z.strictObject({ date: isoDate, place: placeSchema }),
   'panchang:month': z.strictObject({ year: z.number().int().min(1800).max(2100), month: z.number().int().min(1).max(12), place: placeSchema }),
+  'places:countries': none,
+  'places:search': z.strictObject({ query: z.string().max(120), country: z.string().regex(/^[A-Z]{2}$/).optional() }),
   'reports:generate': z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('kundali'), profileId: id }),
     z.strictObject({ kind: z.literal('lalkitab'), profileId: id }),

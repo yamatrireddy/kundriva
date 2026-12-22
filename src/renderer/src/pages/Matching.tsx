@@ -1,6 +1,9 @@
 import { useState } from 'react'
-import { ProfileSelect, ReportButton } from '../components/ProfileGate'
-import { Badge, Button, Empty, Field, PageHeader, Panel, Table } from '../components/ui'
+import type { UseFormReturn } from 'react-hook-form'
+import type { ProfileInput } from '@shared/contracts'
+import { BirthFields, useBirthForm } from '../components/BirthFields'
+import { NEW_PERSON, ProfileSelect, ReportButton } from '../components/ProfileGate'
+import { Badge, Button, Field, Input, PageHeader, Panel, Table } from '../components/ui'
 import { call, type Outputs } from '../lib/api'
 import { when } from '../lib/format'
 import { useApp } from '../lib/store'
@@ -8,9 +11,12 @@ import { useQuery } from '../lib/useQuery'
 import { Findings } from './Vedic'
 
 export default function Matching() {
-  const { profiles, attempt, go } = useApp()
-  const [groom, setGroom] = useState('')
-  const [bride, setBride] = useState('')
+  const { profiles, settings, attempt, refreshProfiles } = useApp()
+  const [groom, setGroom] = useState(profiles.length ? '' : NEW_PERSON)
+  const [bride, setBride] = useState(profiles.length ? '' : NEW_PERSON)
+  const blank: ProfileInput = { ...settings.place, name: '', relation: 'other', gender: 'male', birthDate: '', birthTime: '', notes: '' }
+  const groomForm = useBirthForm(blank)
+  const brideForm = useBirthForm({ ...blank, gender: 'female' })
   const [view, setView] = useState<Outputs['matching:run'] | null>(null)
   const [busy, setBusy] = useState(false)
   const saved = useQuery('matches', () => call('matching:list'))
@@ -20,14 +26,39 @@ export default function Matching() {
     if (r) { setView(r); setGroom(groomId); setBride(brideId); saved.reload() }
     setBusy(false)
   }
-  if (profiles.length < 2) return (<><PageHeader title="Kundali Matching" /><Empty title="Two profiles are needed" text="Save birth details for both people, then compare them here."><Button variant="primary" onClick={() => go('generate')}>Add a profile</Button></Empty></>)
+  /** Checks both people before saving either, so a mistake never leaves half a couple behind. */
+  const submit = async () => {
+    const read = async (form: UseFormReturn<ProfileInput>) => { let data: ProfileInput | null = null; await form.handleSubmit((d) => { data = d })(); return data as ProfileInput | null }
+    const newBride = bride === NEW_PERSON ? await read(brideForm) : undefined
+    const newGroom = groom === NEW_PERSON ? await read(groomForm) : undefined
+    if (newGroom === null || newBride === null) return
+    setBusy(true)
+    const ids = await attempt(async () => {
+      const save = async (data: ProfileInput, form: UseFormReturn<ProfileInput>, set: (id: string) => void) => {
+        const { id } = await call('profiles:create', data)
+        await refreshProfiles()
+        set(id)
+        form.reset()
+        return id
+      }
+      const g = newGroom ? await save(newGroom, groomForm, setGroom) : groom
+      return [g, newBride ? await save(newBride, brideForm, setBride) : bride] as const
+    })
+    if (ids) await run(...ids)
+    setBusy(false)
+  }
   return (
     <>
       <PageHeader title="Kundali Matching" lead="Ashtakoota Guna Milan from the Vedic Moon signs and nakshatras, scored out of 36.">{view && <ReportButton input={{ kind: 'matching', matchId: view.id }} />}</PageHeader>
-      <form className="mb-6 flex flex-wrap items-end gap-4" onSubmit={(e) => { e.preventDefault(); void run(groom, bride) }}>
-        <div className="w-60"><Field label="Groom">{(p) => <ProfileSelect id={p.id} label="Groom" value={groom} onChange={setGroom} />}</Field></div>
-        <div className="w-60"><Field label="Bride">{(p) => <ProfileSelect id={p.id} label="Bride" value={bride} onChange={setBride} />}</Field></div>
-        <Button type="submit" variant="primary" disabled={!groom || !bride || groom === bride || busy}>Match</Button>
+      <form noValidate className="mb-6" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <Person label="Groom" value={groom} onChange={setGroom} form={groomForm} />
+          <Person label="Bride" value={bride} onChange={setBride} form={brideForm} />
+        </div>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Button type="submit" variant="primary" disabled={!groom || !bride || (groom === bride && groom !== NEW_PERSON) || busy}>Match</Button>
+          {(groom === NEW_PERSON || bride === NEW_PERSON) && <p className="text-sm text-muted">New people are added to Saved Profiles.</p>}
+        </div>
       </form>
       {view && (
         <div className="mb-8 space-y-5">
@@ -39,5 +70,20 @@ export default function Matching() {
       )}
       {!!saved.data?.length && <Panel title="Saved matches"><Table numeric={[2]} head={['Groom', 'Bride', 'Score', 'Date', '']} rows={saved.data.map((m) => ({ key: m.id, cells: [m.groomName, m.brideName, m.total, when(m.createdAt), <span className="flex justify-end gap-1"><Button variant="quiet" onClick={() => void run(m.groomId, m.brideId)}>Open</Button><Button variant="quiet" onClick={() => void attempt(async () => { await call('matching:delete', { id: m.id }); if (view?.id === m.id) setView(null); saved.reload() })}>Delete</Button></span>] }))} /></Panel>}
     </>
+  )
+}
+
+function Person({ label, value, onChange, form }: { label: string; value: string; onChange: (id: string) => void; form: UseFormReturn<ProfileInput> }) {
+  const { register, formState: { errors } } = form
+  return (
+    <section aria-label={`${label} details`} className="rounded-lg border border-line bg-panel p-5">
+      <Field label={label}>{(p) => <ProfileSelect id={p.id} label={label} value={value} onChange={onChange} allowNew />}</Field>
+      {value === NEW_PERSON && (
+        <div className="mt-4">
+          <div className="mb-4"><Field label="Name" error={errors.name?.message}>{(p) => <Input {...p} {...register('name')} />}</Field></div>
+          <BirthFields form={form} />
+        </div>
+      )}
+    </section>
   )
 }

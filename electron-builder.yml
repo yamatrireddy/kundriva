@@ -5,6 +5,7 @@ directories: { output: release, buildResources: build }
 files:
   - out/**
   - package.json
+  - resources/**
   - '!**/*.{map,md,ts}'
   - '!node_modules/better-sqlite3/{deps,src,build,binding.gyp}'
   # Keep this here: a platform-level list with only exclusions makes electron-builder pack the whole project.

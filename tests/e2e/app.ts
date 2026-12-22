@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { _electron, test as base, type ElectronApplication, type Page } from '@playwright/test'
+import { _electron, test as base, type ElectronApplication, type Locator, type Page } from '@playwright/test'
 
 export interface Running { app: ElectronApplication; page: Page; dir: string; restart: () => Promise<Page>; stubDialogs: (path: string) => Promise<void> }
 
@@ -13,6 +13,7 @@ export const test = base.extend<object, { run: Running }>({
     const launch = async () => {
       const app = await _electron.launch({ args: ['.'], env })
       const page = await app.firstWindow()
+      page.setDefaultTimeout(10_000)
       await page.getByRole('navigation', { name: 'Main' }).waitFor()
       return { app, page }
     }
@@ -31,13 +32,19 @@ export const test = base.extend<object, { run: Running }>({
 })
 export { expect } from '@playwright/test'
 
+/** Types a place and takes the first suggestion. */
+export async function pickPlace(scope: Locator, text: string) {
+  await scope.getByLabel('Place', { exact: true }).fill(text)
+  await scope.locator('[role=option]').first().click()
+}
+
 export async function addProfile(page: Page, p: { name: string; date: string; time: string; city: string; gender?: string }) {
   await page.getByRole('navigation').getByRole('button', { name: 'Generate Kundali' }).click()
   await page.getByLabel('Name', { exact: true }).fill(p.name)
   if (p.gender) await page.getByLabel('Gender').selectOption(p.gender)
   await page.getByLabel('Date of birth').fill(p.date)
   await page.getByLabel('Time of birth').fill(p.time)
-  await page.getByLabel('Place', { exact: true }).fill(p.city)
+  await pickPlace(page.locator('main'), p.city)
   await page.getByRole('button', { name: 'Save and generate' }).click()
   await page.getByRole('heading', { name: 'Vedic Astrology' }).waitFor()
 }

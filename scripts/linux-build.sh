@@ -4,7 +4,7 @@
 #   docker run --rm -v "<project>:/src:ro" -v "<project>/release:/dist" node:24-bookworm-slim sh /src/scripts/linux-build.sh
 set -e
 mkdir /work && cd /work
-cp -r /src/out /src/build /src/scripts /src/package.json /src/package-lock.json /src/electron-builder.yml .
+cp -r /src/out /src/resources /src/build /src/scripts /src/package.json /src/package-lock.json /src/electron-builder.yml .
 chmod -R u=rwX,go=rX .
 export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 DEBIAN_FRONTEND=noninteractive
 (apt-get update -qq && apt-get install -y -qq --no-install-recommends xvfb xauth fonts-dejavu-core binutils ca-certificates xz-utils >/dev/null) &

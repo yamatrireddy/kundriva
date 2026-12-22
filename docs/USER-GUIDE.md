@@ -11,10 +11,14 @@ After installation no internet connection is needed.
 ## First Kundali
 
 1. Open **Generate Kundali** and enter the name, date and local clock time of birth.
-2. Pick a city from the list to fill the coordinates and time zone. For any other place, type its name and enter the latitude, longitude and time zone yourself.
+2. Choose the country, start typing the birthplace and pick it from the list. This fills the latitude, longitude and time zone. The list holds about 172,000 cities, towns and villages, works offline, and understands many former names and local scripts, such as Poona or पुणे. If the place is not listed, keep the name you typed and enter its coordinates and time zone yourself. Typing a new name clears the old coordinates; press Esc to bring the previous place back.
 3. Choose **Save and generate**.
 
 A minute matters: the ascendant moves about one degree every four minutes. The app warns you when a clock change made the time ambiguous or impossible.
+
+## App bar
+
+The bar at the top is always available. Search people and screens with **Ctrl+K**, start a **New Kundali**, switch between light and dark, or collapse the menu to icons.
 
 ## Screens
 
@@ -25,7 +29,7 @@ A minute matters: the ascendant moves about one degree every four minutes. The a
 | Lal Kitab | House-based chart, planet conditions, remedies, planetary debts |
 | Dasha | Vimshottari periods to four levels |
 | Varshphal | Annual charts, Vedic (Tajika) and Lal Kitab shown separately |
-| Kundali Matching | Ashtakoota score out of 36, with Mangal Dosha reported separately |
+| Kundali Matching | Choose saved profiles or enter new birth details for either person. Ashtakoota score out of 36, with Mangal Dosha reported separately |
 | Panchang | Day and month views for any place |
 | Saved Profiles | Search, edit and delete people |
 | Reports | PDF reports you created |

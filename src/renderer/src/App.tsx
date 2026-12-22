@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
-import { BookOpen, CalendarDays, FileText, HeartHandshake, Hourglass, LayoutDashboard, Orbit, Plus, RotateCw, Settings as Cog, Users, WifiOff, X } from 'lucide-react'
+import { BookOpen, CalendarDays, FileText, HeartHandshake, Hourglass, LayoutDashboard, Orbit, Plus, RotateCw, Settings as Cog, Users, X } from 'lucide-react'
+import { AppBar } from './components/AppBar'
 import { Button, ErrorNote, Loading } from './components/ui'
 import { useApp, type Route } from './lib/store'
 
@@ -37,28 +38,28 @@ function useTheme() {
 }
 
 export function App() {
-  const { route, go, load, ready, toasts, dismiss, attempt } = useApp()
+  const { route, editing, go, load, ready, toasts, dismiss, attempt } = useApp()
   useTheme()
   useEffect(() => { void attempt(load) }, [attempt, load])
+  const slim = useApp((s) => s.settings.navCollapsed)
   const Page = NAV.find((n) => n.id === route)!.page
   return (
-    <div className="grid h-full grid-cols-[218px_1fr]">
-      <nav aria-label="Main" className="flex flex-col overflow-y-auto bg-rail px-3 py-5 text-rail-ink">
-        <p className="mb-5 px-3 font-display text-2xl text-rail-active">Kundriva</p>
+    <div className={`grid h-full grid-rows-[auto_minmax(0,1fr)] ${slim ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[218px_minmax(0,1fr)]'}`}>
+      <AppBar screens={NAV} />
+      <nav aria-label="Main" className={`overflow-y-auto bg-rail py-4 text-rail-ink ${slim ? 'px-2' : 'px-3'}`}>
         <ul className="space-y-0.5">
           {NAV.map(({ id, label, icon: Icon }) => (
             <li key={id}>
-              <button type="button" aria-current={route === id ? 'page' : undefined} onClick={() => go(id)}
-                className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition ${route === id ? 'bg-white/10 font-semibold text-rail-active' : 'hover:bg-white/5'}`}>
-                <Icon size={17} aria-hidden />{label}
+              <button type="button" aria-current={route === id ? 'page' : undefined} aria-label={slim ? label : undefined} title={slim ? label : undefined} onClick={() => go(id)}
+                className={`flex w-full items-center gap-3 rounded-md py-2 text-left text-sm transition ${slim ? 'justify-center' : 'px-3'} ${route === id ? 'bg-white/10 font-semibold text-rail-active' : 'hover:bg-white/5'}`}>
+                <Icon size={17} aria-hidden />{!slim && label}
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-auto flex items-start gap-2 px-3 pt-6 text-xs leading-snug opacity-80"><WifiOff size={14} aria-hidden className="mt-0.5 shrink-0" />Works offline. Your data stays on this computer.</p>
       </nav>
       <main className="overflow-y-auto"><div className="mx-auto max-w-6xl px-8 py-8">
-        {ready ? <Boundary key={route}><Suspense fallback={<Loading label="Opening" />}><Page /></Suspense></Boundary> : <Loading label="Opening your data" />}
+        {ready ? <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading label="Opening" />}><Page /></Suspense></Boundary> : <Loading label="Opening your data" />}
       </div></main>
       <div aria-live="polite" className="fixed right-5 bottom-5 z-10 w-96 space-y-2">
         {toasts.map((t) => (

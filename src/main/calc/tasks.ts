@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { brotliDecompressSync } from 'node:zlib'
 import { localToUtc } from '@engine/astro/time'
 import type { GeoLocation } from '@engine/astro/sidereal'
 import type { CalcConfig, PanchangConfig } from '@engine/config'
@@ -7,6 +9,7 @@ import { buildKundali, computeChart, planetIn, type RawChart } from '@engine/ved
 import { analyseVedic, sadeSati } from '@engine/vedic/analysis'
 import { matchKundalis } from '@engine/matching/ashtakoota'
 import { tajikaYear } from '@engine/varshphal/tajika'
+import { parsePlaces, searchPlaces, type PlaceIndex } from '@engine/places'
 
 export interface BirthMoment extends GeoLocation {
   birthDate: string
@@ -14,7 +17,11 @@ export interface BirthMoment extends GeoLocation {
   timezone: string
 }
 
-/** Pure calculations. They run in a worker thread in the app and inline in tests. */
+/** Read on the first search and released together with the idle worker thread. */
+let placeIndex: PlaceIndex | undefined
+const places = (file: string) => (placeIndex ??= parsePlaces(brotliDecompressSync(readFileSync(file)).toString('utf8')))
+
+/** Calculations and lookups that need no database. They run in a worker thread in the app and inline in tests. */
 export const tasks = {
   chart: (p: { birth: BirthMoment; cfg: CalcConfig }) => computeChart(localToUtc(p.birth.birthDate, p.birth.birthTime, p.birth.timezone).ms, p.birth, p.cfg),
   vedic(p: { raw: RawChart; cfg: PanchangConfig }) {
@@ -37,6 +44,8 @@ export const tasks = {
   },
   panchangMonth: (p: { year: number; month: number; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) =>
     monthSummary(p.year, p.month, p.timezone, p.loc, p.cfg),
+  countries: (p: { file: string }) => [...places(p.file).countries].sort((a, b) => a.name.localeCompare(b.name)),
+  places: (p: { file: string; query: string; country?: string }) => searchPlaces(places(p.file), p.query, p.country),
 }
 
 export type Tasks = typeof tasks

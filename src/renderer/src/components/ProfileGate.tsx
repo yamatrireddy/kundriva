@@ -4,11 +4,13 @@ import { call } from '../lib/api'
 import { useApp } from '../lib/store'
 import { Button, Empty, PageHeader, Select } from './ui'
 
-export const ProfileSelect = ({ value, onChange, label = 'Profile', id }: { value: string; onChange: (id: string) => void; label?: string; id?: string }) => {
+export const NEW_PERSON = 'new'
+export const ProfileSelect = ({ value, onChange, label = 'Profile', id, allowNew }: { value: string; onChange: (id: string) => void; label?: string; id?: string; allowNew?: boolean }) => {
   const profiles = useApp((s) => s.profiles)
   return (
     <Select id={id} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="" disabled>Choose a profile</option>
+      {allowNew && <option value={NEW_PERSON}>Enter new birth details</option>}
       {profiles.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.birthDate})</option>)}
     </Select>
   )

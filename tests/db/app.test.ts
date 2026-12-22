@@ -34,7 +34,7 @@ beforeEach(() => {
   holder = new DatabaseHolder(join(dir, 'kundriva.db'))
   backup = new BackupService(holder, join(dir, 'backups'))
   h = createHandlers({
-    holder, backup, calc: inlineCalculator, version: 'test', clearBrowserData: async () => {},
+    holder, backup, calc: inlineCalculator, placesFile: 'resources/places.tsv.br', version: 'test', clearBrowserData: async () => {},
     renderPdf: async (x) => ((html = x), Buffer.from('%PDF-test')),
     dialogs: { open: async () => openPath, save: async () => savePath },
   })

@@ -48,7 +48,7 @@ function start(): void {
   const backup = new BackupService(holder, join(userData, 'backups'))
   const calc = workerCalculator()
   const handlers = createHandlers({
-    holder, backup, calc: calc.run, renderPdf, version: app.getVersion(),
+    holder, backup, calc: calc.run, renderPdf, version: app.getVersion(), placesFile: join(app.getAppPath(), 'resources/places.tsv.br'),
     clearBrowserData: async () => {
       await defaultSession().clearStorageData()
       await defaultSession().clearCache()

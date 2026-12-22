@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-React renderer (sandboxed)  ->  preload: 37 fixed functions  ->  ipc.ts: sender check + Zod
+React renderer (sandboxed)  ->  preload: 39 fixed functions  ->  ipc.ts: sender check + Zod
                                                                        |
                                          handlers.ts  ->  repository.ts  ->  SQLite
                                               |
@@ -53,6 +53,10 @@ Vedic and Lal Kitab modules never import each other, which a test enforces.
 - The built-in Lal Kitab effects, remedies and debts are an original condensed paraphrase and have not been checked against a printed edition.
 - The Lal Kitab annual table was entered from memory of the published table. Tests prove it is internally consistent (each 12-year block is a Latin square), not that every cell matches a given edition.
 - Gana, Vashya and Yoni points follow one common convention. Regional tables differ slightly.
+
+## Place search
+
+`resources/places.tsv.br` is a 2.9 MB list built from GeoNames (CC BY 4.0, credited in Settings). The worker thread reads it on the first search and frees it after a minute without work. See `resources/README.md` to refresh it.
 
 ## Mobile
 

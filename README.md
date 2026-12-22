@@ -38,6 +38,7 @@ Set `KUNDRIVA_DATA_DIR` to keep development data apart from your real data.
 
 ```
 packages/engine/src   Calculation engines. Pure TypeScript, no Node.js, Electron or DOM
+resources             Bundled offline place list (GeoNames, CC BY 4.0)
 src/shared            IPC channel list and Zod schemas
 src/main              Electron main process: database, services, worker, security
 src/preload           The bridge between the interface and the main process

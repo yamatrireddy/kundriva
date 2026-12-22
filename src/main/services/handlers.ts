@@ -24,6 +24,8 @@ export interface Deps {
   holder: DatabaseHolder
   backup: BackupService
   calc: Calculator
+  /** The bundled place list. */
+  placesFile: string
   renderPdf: (html: string) => Promise<Buffer>
   dialogs: {
     open(title: string, filters: FileFilter[]): Promise<string | null>
@@ -216,6 +218,9 @@ export function createHandlers(deps: Deps) {
       const task = { year: i.year, month: i.month, timezone, loc: { latitude, longitude }, cfg }
       return cached(hash('month', task), () => deps.calc('panchangMonth', task))
     },
+
+    'places:countries': async () => deps.calc('countries', { file: deps.placesFile }),
+    'places:search': async (i) => deps.calc('places', { file: deps.placesFile, ...i }),
 
     'reports:generate': async (i) => {
       const R = await import('@engine/report')

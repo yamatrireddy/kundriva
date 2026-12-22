@@ -14,7 +14,7 @@ test('every screen works from birth details to matching', async ({ run }) => {
   await page.getByRole('button', { name: 'Save and generate' }).click()
   await expect(page.getByText('Enter a name')).toBeVisible()
 
-  await addProfile(page, { name: 'India', date: '1947-08-15', time: '00:00', city: 'New Delhi, India', gender: 'male' })
+  await addProfile(page, { name: 'India', date: '1947-08-15', time: '00:00', city: 'New Delhi', gender: 'male' })
   await expect(page.getByText(/^Vrishabha 0\d°/)).toBeVisible()
   await expect(page.getByText('Pushya, pada 1')).toBeVisible()
   await shot('vedic')
@@ -30,8 +30,8 @@ test('every screen works from birth details to matching', async ({ run }) => {
   await shot('lalkitab')
 
   await nav(page, 'Dasha')
-  await page.locator('button[aria-expanded=false]').first().click()
-  await expect(page.locator('button[aria-expanded]')).toHaveCount(18)
+  await page.locator('main button[aria-expanded=false]').first().click()
+  await expect(page.locator('main button[aria-expanded]')).toHaveCount(18)
   await shot('dasha')
 
   await nav(page, 'Varshphal')
@@ -49,8 +49,8 @@ test('every screen works from birth details to matching', async ({ run }) => {
   await shot('month')
 
   await nav(page, 'Kundali Matching')
-  await page.getByLabel('Groom').selectOption({ label: 'India (1947-08-15)' })
-  await page.getByLabel('Bride').selectOption({ label: 'Asha (1990-05-17)' })
+  await page.getByLabel('Groom', { exact: true }).selectOption({ label: 'India (1947-08-15)' })
+  await page.getByLabel('Bride', { exact: true }).selectOption({ label: 'Asha (1990-05-17)' })
   await page.getByRole('button', { name: 'Match', exact: true }).click()
   await expect(page.getByText('Eight kootas')).toBeVisible()
   await shot('matching')
@@ -59,7 +59,7 @@ test('every screen works from birth details to matching', async ({ run }) => {
   await expect(page.getByText('Recent profiles')).toBeVisible()
   await shot('dashboard')
   await nav(page, 'Settings')
-  await page.getByLabel('Theme').selectOption('dark')
+  await page.getByLabel('Theme', { exact: true }).selectOption('dark')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await shot('settings-dark')
   await page.getByLabel('Chart style').selectOption('south')

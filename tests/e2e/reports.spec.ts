@@ -6,11 +6,11 @@ const shots = process.env['KUNDRIVA_SHOTS']
 
 test('creates, lists and saves PDF reports', async ({ run }) => {
   const { page, dir } = run
-  await addProfile(page, { name: 'India', date: '1947-08-15', time: '00:00', city: 'New Delhi, India', gender: 'male' })
+  await addProfile(page, { name: 'India', date: '1947-08-15', time: '00:00', city: 'New Delhi', gender: 'male' })
   await addProfile(page, { name: 'Asha', date: '1990-05-17', time: '06:45', city: 'Pune, India' })
   await nav(page, 'Kundali Matching')
-  await page.getByLabel('Groom').selectOption({ label: 'India (1947-08-15)' })
-  await page.getByLabel('Bride').selectOption({ label: 'Asha (1990-05-17)' })
+  await page.getByLabel('Groom', { exact: true }).selectOption({ label: 'India (1947-08-15)' })
+  await page.getByLabel('Bride', { exact: true }).selectOption({ label: 'Asha (1990-05-17)' })
   await page.getByRole('button', { name: 'Match', exact: true }).click()
   await expect(page.getByText('Eight kootas')).toBeVisible()
 
