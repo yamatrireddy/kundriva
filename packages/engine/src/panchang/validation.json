@@ -1,0 +1,21 @@
+{
+  "description": "Reference dates and times for New Delhi (28.6139 N, 77.2090 E), Lahiri ayanamsa. Times are widely published almanac values in IST, to the minute.",
+  "tithiBoundaries": [
+    { "event": "Ugadi Pratipada 2024", "tithi": "Shukla Pratipada", "date": "2024-04-09", "start": "2024-04-08 23:50", "end": "2024-04-09 20:30" },
+    { "event": "Diwali Amavasya 2024", "tithi": "Amavasya", "date": "2024-10-31", "start": "2024-10-31 15:52", "end": "2024-11-01 18:16" },
+    { "event": "Diwali Amavasya 2025", "tithi": "Amavasya", "date": "2025-10-20", "start": "2025-10-20 15:44", "end": "2025-10-21 17:54" }
+  ],
+  "sunriseTithi": [
+    { "event": "Solar eclipse day, before Ugadi 2024", "date": "2024-04-08", "tithi": "Amavasya", "shaka": 1945 },
+    { "event": "Ugadi 2024", "date": "2024-04-09", "tithi": "Shukla Pratipada", "shaka": 1946 },
+    { "event": "Day after Ugadi 2024", "date": "2024-04-10", "tithi": "Shukla Dwitiya", "shaka": 1946 },
+    { "event": "Ram Navami 2024", "date": "2024-04-17", "tithi": "Shukla Navami", "shaka": 1946 },
+    { "event": "Guru Purnima 2024", "date": "2024-07-21", "tithi": "Purnima", "shaka": 1946 },
+    { "event": "Ganesh Chaturthi 2024", "date": "2024-09-07", "tithi": "Shukla Chaturthi", "shaka": 1946 }
+  ],
+  "adhikaMonths": [
+    { "month": "Adhika Ashwina", "inside": "2020-10-01" },
+    { "month": "Adhika Shravana", "inside": "2023-08-01" },
+    { "month": "Adhika Jyeshtha", "inside": "2026-06-01" }
+  ]
+}

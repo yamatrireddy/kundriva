@@ -1,0 +1,54 @@
+// Starts a packaged build with a throwaway data folder and checks the parts that only
+// packaging can break: asar loading, the native SQLite binary, the worker and PDF output.
+// Usage: node scripts/smoke-packaged.mjs <path to executable> [extra args]
+import { spawn } from 'node:child_process'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { listPackage } from '@electron/asar'
+import { chromium } from '@playwright/test'
+
+const [exe, ...extra] = process.argv.slice(2)
+const packed = listPackage(join(dirname(exe), 'resources/app.asar'), { isPack: false }).map((f) => f.replaceAll('\\', '/'))
+const stray = packed.filter((f) => !/^\/(out|node_modules|package\.json)(\/|$)/.test(f))
+const natives = packed.filter((f) => f.endsWith('.node'))
+if (stray.length || natives.length !== 1) {
+  console.error('Unexpected files in the package:', stray.slice(0, 10), natives)
+  process.exit(1)
+}
+const dir = mkdtempSync(join(tmpdir(), 'kundriva-smoke-'))
+const port = 9300 + Math.floor(Math.random() * 500)
+const child = spawn(exe, [`--remote-debugging-port=${port}`, ...extra], { env: { ...process.env, KUNDRIVA_DATA_DIR: dir }, stdio: 'inherit' })
+let code = 1
+try {
+  let browser
+  for (let i = 0; i < 60 && !browser; i++) {
+    await new Promise((r) => setTimeout(r, 500))
+    browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`).catch(() => null)
+  }
+  if (!browser) throw new Error('The application did not start')
+  const page = browser.contexts()[0].pages()[0]
+  await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 20_000 })
+  const result = await page.evaluate(async () => {
+    const api = window.kundriva
+    const ok = async (p) => { const r = await p; if (!r.ok) throw new Error(JSON.stringify(r.error)); return r.data }
+    const p = await ok(api['profiles:create']({ name: 'Smoke', relation: 'self', gender: 'male', birthDate: '1947-08-15', birthTime: '00:00', placeName: 'New Delhi', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata', notes: '' }))
+    const k = await ok(api['kundali:get']({ profileId: p.id }))
+    const lk = await ok(api['lalkitab:get']({ profileId: p.id }))
+    const r = await ok(api['reports:generate']({ kind: 'kundali', profileId: p.id }))
+    const i = await ok(api['app:info']())
+    return { ascendant: k.raw.ascendant, remedies: lk.placements.length, pdfBytes: r.size, version: i.version, online: await fetch('https://example.com', { mode: 'no-cors' }).then(() => true, () => false) }
+  })
+  console.log(result)
+  if (Math.abs(result.ascendant - 37.73) > 0.05 || result.remedies !== 9 || result.pdfBytes < 20_000 || result.online || !existsSync(join(dir, 'kundriva.db'))) throw new Error('Unexpected result')
+  await browser.close()
+  console.log('Packaged application works.')
+  code = 0
+} catch (e) {
+  console.error(e)
+} finally {
+  if (child.exitCode === null) { const gone = new Promise((r) => child.once('exit', r)); child.kill(); await Promise.race([gone, new Promise((r) => setTimeout(r, 5000))]) }
+  await new Promise((r) => setTimeout(r, 500))
+  rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 })
+}
+process.exit(code)

@@ -1,0 +1,1261 @@
+{
+ "id": "kundriva-condensed",
+ "name": "Kundriva Condensed Lal Kitab",
+ "edition": "Condensed, after the 1952 tradition",
+ "version": "1.0.0",
+ "source": "Original condensed paraphrase of commonly taught Lal Kitab principles, written for this application. It is not a transcription of any published edition and has not been checked line by line against the 1939-1952 books.",
+ "pakkaGhar": {
+  "Sun": [
+   1
+  ],
+  "Moon": [
+   4
+  ],
+  "Mars": [
+   3,
+   8
+  ],
+  "Mercury": [
+   7,
+   6
+  ],
+  "Jupiter": [
+   2,
+   5,
+   9,
+   11,
+   12
+  ],
+  "Venus": [
+   7
+  ],
+  "Saturn": [
+   8,
+   10
+  ],
+  "Rahu": [
+   12
+  ],
+  "Ketu": [
+   6
+  ]
+ },
+ "exalted": {
+  "Sun": [
+   1
+  ],
+  "Moon": [
+   2
+  ],
+  "Mars": [
+   10
+  ],
+  "Mercury": [
+   6
+  ],
+  "Jupiter": [
+   4
+  ],
+  "Venus": [
+   12
+  ],
+  "Saturn": [
+   7
+  ],
+  "Rahu": [
+   3,
+   6
+  ],
+  "Ketu": [
+   9,
+   12
+  ]
+ },
+ "debilitated": {
+  "Sun": [
+   7
+  ],
+  "Moon": [
+   8
+  ],
+  "Mars": [
+   4
+  ],
+  "Mercury": [
+   12
+  ],
+  "Jupiter": [
+   10
+  ],
+  "Venus": [
+   6
+  ],
+  "Saturn": [
+   1
+  ],
+  "Rahu": [
+   9,
+   12
+  ],
+  "Ketu": [
+   3,
+   6
+  ]
+ },
+ "own": {
+  "Sun": [
+   5
+  ],
+  "Moon": [
+   4
+  ],
+  "Mars": [
+   1,
+   8
+  ],
+  "Mercury": [
+   3,
+   6
+  ],
+  "Jupiter": [
+   9,
+   12
+  ],
+  "Venus": [
+   2,
+   7
+  ],
+  "Saturn": [
+   10,
+   11
+  ],
+  "Rahu": [],
+  "Ketu": []
+ },
+ "friends": {
+  "Sun": [
+   "Moon",
+   "Mars",
+   "Jupiter"
+  ],
+  "Moon": [
+   "Sun",
+   "Mercury"
+  ],
+  "Mars": [
+   "Sun",
+   "Moon",
+   "Jupiter"
+  ],
+  "Mercury": [
+   "Sun",
+   "Venus",
+   "Rahu"
+  ],
+  "Jupiter": [
+   "Sun",
+   "Moon",
+   "Mars"
+  ],
+  "Venus": [
+   "Mercury",
+   "Saturn",
+   "Ketu"
+  ],
+  "Saturn": [
+   "Mercury",
+   "Venus",
+   "Rahu"
+  ],
+  "Rahu": [
+   "Mercury",
+   "Saturn",
+   "Ketu"
+  ],
+  "Ketu": [
+   "Venus",
+   "Rahu"
+  ]
+ },
+ "enemies": {
+  "Sun": [
+   "Venus",
+   "Saturn",
+   "Rahu"
+  ],
+  "Moon": [
+   "Rahu",
+   "Ketu"
+  ],
+  "Mars": [
+   "Mercury",
+   "Ketu"
+  ],
+  "Mercury": [
+   "Moon"
+  ],
+  "Jupiter": [
+   "Mercury",
+   "Venus"
+  ],
+  "Venus": [
+   "Sun",
+   "Moon",
+   "Rahu"
+  ],
+  "Saturn": [
+   "Sun",
+   "Moon",
+   "Mars"
+  ],
+  "Rahu": [
+   "Sun",
+   "Mars",
+   "Venus"
+  ],
+  "Ketu": [
+   "Moon",
+   "Mars"
+  ]
+ },
+ "aspects": [
+  {
+   "from": 1,
+   "to": 7,
+   "strength": 100
+  },
+  {
+   "from": 4,
+   "to": 10,
+   "strength": 100
+  },
+  {
+   "from": 3,
+   "to": 9,
+   "strength": 50
+  },
+  {
+   "from": 3,
+   "to": 11,
+   "strength": 50
+  },
+  {
+   "from": 5,
+   "to": 9,
+   "strength": 50
+  },
+  {
+   "from": 2,
+   "to": 6,
+   "strength": 25
+  },
+  {
+   "from": 6,
+   "to": 12,
+   "strength": 25
+  },
+  {
+   "from": 8,
+   "to": 12,
+   "strength": 25
+  },
+  {
+   "from": 8,
+   "to": 2,
+   "strength": 25
+  }
+ ],
+ "debts": [
+  {
+   "id": "pitri",
+   "name": "Pitri Rin (ancestral debt)",
+   "planets": [
+    "Venus",
+    "Mercury",
+    "Rahu"
+   ],
+   "houses": [
+    2,
+    5,
+    9,
+    12
+   ],
+   "afflicts": "Jupiter",
+   "indication": "Obligations left open by forebears, linked with disrespect to elders, teachers or places of worship.",
+   "remedy": "Collect equal contributions from blood relatives and give the total to a place of worship on one day."
+  },
+  {
+   "id": "self",
+   "name": "Swa Rin (debt of the self)",
+   "planets": [
+    "Venus",
+    "Saturn",
+    "Rahu"
+   ],
+   "houses": [
+    5
+   ],
+   "afflicts": "Sun",
+   "indication": "Pride, loss of faith or neglect of family customs.",
+   "remedy": "Collect equal contributions from relatives and hold a prayer or community meal."
+  },
+  {
+   "id": "mother",
+   "name": "Matri Rin (debt of the mother)",
+   "planets": [
+    "Ketu"
+   ],
+   "houses": [
+    4
+   ],
+   "afflicts": "Moon",
+   "indication": "Neglect of the mother or harm to sources of water.",
+   "remedy": "Collect equal amounts of silver from relatives and offer it the same day, traditionally in flowing water; donating its value is a cleaner alternative."
+  },
+  {
+   "id": "wife",
+   "name": "Stri Rin (debt of the wife)",
+   "planets": [
+    "Sun",
+    "Moon",
+    "Rahu"
+   ],
+   "houses": [
+    2,
+    7
+   ],
+   "afflicts": "Venus",
+   "indication": "Unkind treatment of women or of the spouse’s family.",
+   "remedy": "Feed one hundred cows with contributions from relatives, or fund their fodder."
+  },
+  {
+   "id": "relatives",
+   "name": "Sambandhi Rin (debt of relatives)",
+   "planets": [
+    "Mercury",
+    "Ketu"
+   ],
+   "houses": [
+    1,
+    8
+   ],
+   "afflicts": "Mars",
+   "indication": "Betrayal of friends or relatives, or coldness at family occasions.",
+   "remedy": "Collect equal contributions from relatives and provide medicine through a doctor to those in need."
+  },
+  {
+   "id": "sister",
+   "name": "Behan-Beti Rin (debt of sisters and daughters)",
+   "planets": [
+    "Moon"
+   ],
+   "houses": [
+    3,
+    6
+   ],
+   "afflicts": "Mercury",
+   "indication": "Wrongs done to sisters, daughters or children.",
+   "remedy": "Collect equal contributions from relatives and use them to support girls’ welfare."
+  },
+  {
+   "id": "cruelty",
+   "name": "Nirdayi Rin (debt of cruelty)",
+   "planets": [
+    "Sun",
+    "Moon",
+    "Mars"
+   ],
+   "houses": [
+    10,
+    11
+   ],
+   "afflicts": "Saturn",
+   "indication": "Property gained by deception or cruelty to living beings.",
+   "remedy": "Feed one hundred labourers or an equal number of fish using shared contributions."
+  },
+  {
+   "id": "unborn",
+   "name": "Ajanma Rin (debt of the unborn)",
+   "planets": [
+    "Sun",
+    "Venus",
+    "Mars"
+   ],
+   "houses": [
+    12
+   ],
+   "afflicts": "Rahu",
+   "indication": "Deceit towards in-laws or blocking of another’s path.",
+   "remedy": "Collect a coconut from each relative and offer them together."
+  },
+  {
+   "id": "divine",
+   "name": "Daivi Rin (divine debt)",
+   "planets": [
+    "Moon",
+    "Mars"
+   ],
+   "houses": [
+    6
+   ],
+   "afflicts": "Ketu",
+   "indication": "Harm to dogs or betrayal of someone’s trust in their children.",
+   "remedy": "Feed one hundred dogs in a day using shared contributions, or support an animal shelter."
+  }
+ ],
+ "artificial": [
+  {
+   "pair": [
+    "Sun",
+    "Venus"
+   ],
+   "acts": "Acts like Jupiter"
+  },
+  {
+   "pair": [
+    "Mercury",
+    "Venus"
+   ],
+   "acts": "Acts like the Sun"
+  },
+  {
+   "pair": [
+    "Sun",
+    "Jupiter"
+   ],
+   "acts": "Acts like the Moon"
+  },
+  {
+   "pair": [
+    "Sun",
+    "Mercury"
+   ],
+   "acts": "Acts like a benefic Mars"
+  },
+  {
+   "pair": [
+    "Sun",
+    "Saturn"
+   ],
+   "acts": "Acts like a malefic Mars"
+  },
+  {
+   "pair": [
+    "Jupiter",
+    "Rahu"
+   ],
+   "acts": "Acts like Mercury"
+  },
+  {
+   "pair": [
+    "Venus",
+    "Jupiter"
+   ],
+   "acts": "Acts like Saturn (with a Ketu nature)"
+  },
+  {
+   "pair": [
+    "Mars",
+    "Mercury"
+   ],
+   "acts": "Acts like Saturn (with a Rahu nature)"
+  },
+  {
+   "pair": [
+    "Mars",
+    "Saturn"
+   ],
+   "acts": "Acts like an exalted Rahu"
+  },
+  {
+   "pair": [
+    "Venus",
+    "Saturn"
+   ],
+   "acts": "Acts like an exalted Ketu"
+  },
+  {
+   "pair": [
+    "Moon",
+    "Saturn"
+   ],
+   "acts": "Acts like a debilitated Ketu"
+  }
+ ],
+ "effects": {
+  "Sun": [
+   {
+    "effect": "Self-made standing, a strong sense of honour and early responsibility; pride can strain close ties.",
+    "remedies": [
+     "Offer water to the rising Sun",
+     "Set up drinking water for the public"
+    ]
+   },
+   {
+    "effect": "Own effort builds family wealth, yet disputes over property or gifts drain it.",
+    "remedies": [
+     "Give coconut oil or almonds at a place of worship",
+     "Avoid accepting items as charity"
+    ]
+   },
+   {
+    "effect": "Courage, a clear mind and earnings through one's own hands; neighbours matter to one's luck.",
+    "remedies": [
+     "Seek the blessings of your mother or elderly women",
+     "Keep your conduct honest in all dealings"
+    ]
+   },
+   {
+    "effect": "Comforts and savings grow through steady work, while restlessness at home unsettles the mind.",
+    "remedies": [
+     "Help people with impaired vision, for example by giving food",
+     "Avoid greed in family matters"
+    ]
+   },
+   {
+    "effect": "Progress rises with children and learning; anger spoils the gains.",
+    "remedies": [
+     "Feed monkeys or birds responsibly",
+     "Keep promises and family customs"
+    ]
+   },
+   {
+    "effect": "Success over rivals and in service, with ups and downs that involve maternal relatives.",
+    "remedies": [
+     "Keep Ganga water or river water at home",
+     "Feed monkeys jaggery or wheat"
+    ]
+   },
+   {
+    "effect": "Partnership demands humility; status improves after settling into marriage.",
+    "remedies": [
+     "Eat something sweet and drink water before starting work",
+     "Reduce salt in meals now and then"
+    ]
+   },
+   {
+    "effect": "Interest in hidden subjects and resilience in crisis; truthfulness protects.",
+    "remedies": [
+     "Eat something sweet before new ventures",
+     "Stay away from theft and deceit"
+    ]
+   },
+   {
+    "effect": "Good name through family tradition, travel and helping others.",
+    "remedies": [
+     "Give away brass utensils rather than accepting them",
+     "Use calm words and avoid extremes of temper"
+    ]
+   },
+   {
+    "effect": "Authority and career reach far when kept discreet; rigid pride brings setbacks.",
+    "remedies": [
+     "Avoid black and blue clothing at important work",
+     "Keep your head covered with a white or cream cap at work"
+    ]
+   },
+   {
+    "effect": "Gains multiply through a clean diet and fair dealing.",
+    "remedies": [
+     "Follow a vegetarian diet if it suits you",
+     "Avoid alcohol and false testimony"
+    ]
+   },
+   {
+    "effect": "Peace comes through faith and orderly spending; quarrels disturb sleep.",
+    "remedies": [
+     "Keep an open courtyard or a sunlit space at home",
+     "Forgive opponents and avoid bearing grudges"
+    ]
+   }
+  ],
+  "Moon": [
+   {
+    "effect": "Gentle, attractive manner; the mother's blessing is the main source of luck.",
+    "remedies": [
+     "Drink water or milk from a silver vessel",
+     "Keep your mother's blessings with a small gift of rice or silver"
+    ]
+   },
+   {
+    "effect": "Comfort, family assets and steady income, helped by elders.",
+    "remedies": [
+     "Keep silver and rice received from your mother",
+     "Place a little silver in the foundation or prayer area of the home"
+    ]
+   },
+   {
+    "effect": "Composed courage and support from siblings; travel is useful.",
+    "remedies": [
+     "Offer milk or rice at a place of worship",
+     "Serve young girls with sweets"
+    ]
+   },
+   {
+    "effect": "Income grows the more it is spent on good causes; the home prospers.",
+    "remedies": [
+     "Offer milk or water to guests",
+     "Avoid trading in milk; share it"
+    ]
+   },
+   {
+    "effect": "Fair-minded and protective of others; indiscretion costs opportunities.",
+    "remedies": [
+     "Keep plans private until they are complete",
+     "Take part in community service"
+    ]
+   },
+   {
+    "effect": "Emotions swing under pressure from health and rivals.",
+    "remedies": [
+     "Serve your father with milk",
+     "Avoid giving milk away after sunset"
+    ]
+   },
+   {
+    "effect": "Charm and early gains; harmony between mother and spouse decides the home's peace.",
+    "remedies": [
+     "Keep milk and water at home when a bride arrives",
+     "Avoid friction between mother and spouse"
+    ]
+   },
+   {
+    "effect": "Deep feelings about the mother and property; ancestral matters need care.",
+    "remedies": [
+     "Offer respect to ancestors and elders",
+     "Keep water from a cremation-ground well or tap covered at home, as tradition advises"
+    ]
+   },
+   {
+    "effect": "Faith, pilgrimages and a benevolent nature bring good fortune.",
+    "remedies": [
+     "Offer milk at a place of worship",
+     "Serve travellers and pilgrims"
+    ]
+   },
+   {
+    "effect": "Work brings movement and change; mixing emotion with duty weakens results.",
+    "remedies": [
+     "Avoid drinking milk at night",
+     "Keep rain or river water at home in a closed vessel"
+    ]
+   },
+   {
+    "effect": "Gains are irregular where mother and children need attention.",
+    "remedies": [
+     "Offer milk at a Bhairava temple or to those in need",
+     "Give sweets to children"
+    ]
+   },
+   {
+    "effect": "Vivid imagination, broken sleep and expenses that must be watched.",
+    "remedies": [
+     "Keep rainwater at home in a silver or glass vessel",
+     "Avoid promising free services you cannot sustain"
+    ]
+   }
+  ],
+  "Mars": [
+   {
+    "effect": "Direct, brave and truthful; a hot temper creates needless rivals.",
+    "remedies": [
+     "Avoid accepting anything free",
+     "Speak the truth and keep ivory imitations out of the home"
+    ]
+   },
+   {
+    "effect": "Provider for the family and protector of siblings; luck grows with generosity.",
+    "remedies": [
+     "Feed others sweets",
+     "Treat brothers with warmth"
+    ]
+   },
+   {
+    "effect": "Bold and spirited, with gains when gentle and losses when harsh.",
+    "remedies": [
+     "Wear a plain silver ring without a joint",
+     "Be soft-spoken with relatives"
+    ]
+   },
+   {
+    "effect": "Domestic heat, disputes over property and strain for the mother.",
+    "remedies": [
+     "Offer sweetened milk at a banyan tree",
+     "Rinse your mouth with water each morning before speaking"
+    ]
+   },
+   {
+    "effect": "Lively children and rising fortune; sleep and temper need care.",
+    "remedies": [
+     "Keep water by the bedside at night and pour it out in the morning",
+     "Honour ancestors"
+    ]
+   },
+   {
+    "effect": "Strength against opponents and success through discipline.",
+    "remedies": [
+     "Give sweets to children on birthdays in moderation",
+     "Offer respect to young girls"
+    ]
+   },
+   {
+    "effect": "Vigour in partnership; property and status improve with fairness.",
+    "remedies": [
+     "Bring sweets to your sister or aunt when she visits",
+     "Build a small wall and take it down if work stalls, as tradition advises"
+    ]
+   },
+   {
+    "effect": "Sudden turns, tension among brothers and hidden strain.",
+    "remedies": [
+     "Seek the blessings of widowed or elderly women",
+     "Offer sweet flatbread to dogs"
+    ]
+   },
+   {
+    "effect": "Fortune through elders, authority and courage in belief.",
+    "remedies": [
+     "Serve your elder brother or his family",
+     "Offer rice and jaggery at a place of worship"
+    ]
+   },
+   {
+    "effect": "Strong career, command and property.",
+    "remedies": [
+     "Do not let milk boil over",
+     "Avoid selling family gold or land without need"
+    ]
+   },
+   {
+    "effect": "Gains through enterprise, with loyalty to elders as the key.",
+    "remedies": [
+     "Keep a pet dog or care for one",
+     "Keep honey or vermilion in an earthen pot at home"
+    ]
+   },
+   {
+    "effect": "Courageous spending and foreign links; restraint keeps peace.",
+    "remedies": [
+     "Eat and offer something sweet each morning",
+     "Offer sweet flatbread to dogs"
+    ]
+   }
+  ],
+  "Mercury": [
+   {
+    "effect": "Witty and adaptable, sometimes restless; speech makes or breaks results.",
+    "remedies": [
+     "Avoid green clothing on important days",
+     "Stay away from meat, eggs and alcohol"
+    ]
+   },
+   {
+    "effect": "Clever earner and good speaker; business and learning help the family.",
+    "remedies": [
+     "Avoid keeping parrots or caged birds",
+     "Offer rice and milk at a place of worship"
+    ]
+   },
+   {
+    "effect": "Writing and calculation come easily, though relatives may strain.",
+    "remedies": [
+     "Clean teeth with alum now and then",
+     "Feed birds"
+    ]
+   },
+   {
+    "effect": "Prosperity for the household through trade; the mind worries.",
+    "remedies": [
+     "Wear a silver chain",
+     "Apply saffron or turmeric on the forehead"
+    ]
+   },
+   {
+    "effect": "Fortunate speech: words tend to come true, so choose them kindly.",
+    "remedies": [
+     "Wear a copper coin on a white thread",
+     "Care for a cow"
+    ]
+   },
+   {
+    "effect": "Skill in debate, printing, accounts and service.",
+    "remedies": [
+     "Wear a silver ring on the left hand",
+     "Keep rainwater at home in a glass bottle"
+    ]
+   },
+   {
+    "effect": "Good for partnership, trade and helping others prosper.",
+    "remedies": [
+     "Avoid speculative partnerships",
+     "Give green fodder to cows"
+    ]
+   },
+   {
+    "effect": "Nerves and money are tested by secrecy and rash talk.",
+    "remedies": [
+     "Keep an earthen pot of honey buried in a lonely place, as tradition advises",
+     "Keep the staircase and rooftop clean"
+    ]
+   },
+   {
+    "effect": "Learning is wide, but fickleness delays fortune.",
+    "remedies": [
+     "Avoid green colour",
+     "Accept no amulets from wandering ascetics"
+    ]
+   },
+   {
+    "effect": "Diplomatic and practical in career; flattery misleads.",
+    "remedies": [
+     "Offer rice and milk at a place of worship",
+     "Avoid alcohol, meat and eggs"
+    ]
+   },
+   {
+    "effect": "Gains rise after the middle thirties with sober judgement.",
+    "remedies": [
+     "Wear a copper coin around the neck",
+     "Avoid blue or black articles received as gifts"
+    ]
+   },
+   {
+    "effect": "Sleeplessness and expenses come from overthinking.",
+    "remedies": [
+     "Wear a steel ring without a joint",
+     "Apply saffron on the forehead and keep a promise once made"
+    ]
+   }
+  ],
+  "Jupiter": [
+   {
+    "effect": "Learned, respected and guided by principle; wealth follows knowledge.",
+    "remedies": [
+     "Offer service at a place of worship",
+     "Avoid depending on gifts"
+    ]
+   },
+   {
+    "effect": "A giver of advice and hospitality; the family benefits.",
+    "remedies": [
+     "Give to the needy and keep the entrance clean",
+     "Feed guests and respect teachers"
+    ]
+   },
+   {
+    "effect": "Wise courage and helpful siblings, if flattery is avoided.",
+    "remedies": [
+     "Offer respect to young girls and give them sweets",
+     "Honour the goddess Durga in prayer if that is your practice"
+    ]
+   },
+   {
+    "effect": "Royal comforts, property and a noble reputation.",
+    "remedies": [
+     "Offer respect to elders and teachers",
+     "Avoid exposing your body before others"
+    ]
+   },
+   {
+    "effect": "Prosperity grows with children and integrity.",
+    "remedies": [
+     "Do not accept donations for yourself",
+     "Serve priests, teachers and saints"
+    ]
+   },
+   {
+    "effect": "Comforts come without much asking, but idleness weakens them.",
+    "remedies": [
+     "Give items connected with Jupiter, such as chickpeas, at a place of worship",
+     "Offer clothing to a priest"
+    ]
+   },
+   {
+    "effect": "Religious and dutiful in partnership; finances depend on harmony.",
+    "remedies": [
+     "Honour Lord Shiva if that is your practice",
+     "Avoid keeping idols you do not worship"
+    ]
+   },
+   {
+    "effect": "Long life and rescue in difficulty; secret knowledge attracts.",
+    "remedies": [
+     "Offer turmeric, ghee or camphor at a place of worship",
+     "Plant or water a peepal tree"
+    ]
+   },
+   {
+    "effect": "Excellent for faith, ancestry and fortune.",
+    "remedies": [
+     "Visit a place of worship regularly",
+     "Keep your promises and avoid falsehood"
+    ]
+   },
+   {
+    "effect": "Practical wisdom is needed: misplaced charity and trust cost standing.",
+    "remedies": [
+     "Clean your nose before starting work, as tradition advises",
+     "Offer yellow sweets or saffron"
+    ]
+   },
+   {
+    "effect": "Gains come through elders and collective ventures; keep debts clear.",
+    "remedies": [
+     "Wear a copper bangle",
+     "Keep your father's gold or belongings with respect"
+    ]
+   },
+   {
+    "effect": "Detached, charitable and protected in hardship.",
+    "remedies": [
+     "Offer respect to teachers and saints",
+     "Serve a peepal tree with water"
+    ]
+   }
+  ],
+  "Venus": [
+   {
+    "effect": "Attractive and affectionate; choices in love shape work.",
+    "remedies": [
+     "Avoid marrying at the very start of an important career year, as tradition advises",
+     "Take advice from others before acting"
+    ]
+   },
+   {
+    "effect": "Refined tastes, family comfort and gains through food, cattle or beauty.",
+    "remedies": [
+     "Offer cow's ghee at a place of worship",
+     "Keep to one faithful relationship"
+    ]
+   },
+   {
+    "effect": "Admired by others; respect for the spouse brings success.",
+    "remedies": [
+     "Respect your spouse in public and private",
+     "Avoid flirtation"
+    ]
+   },
+   {
+    "effect": "Domestic comforts with emotional ups and downs between two households.",
+    "remedies": [
+     "Keep the well or water source at home open and clean",
+     "Reaffirm vows with your spouse"
+    ]
+   },
+   {
+    "effect": "Romantic and creative; children prosper when conduct is steady.",
+    "remedies": [
+     "Serve cows and your mother",
+     "Avoid acting against your parents' honest wishes"
+    ]
+   },
+   {
+    "effect": "Comforts need effort; neglect of the partner reduces luck.",
+    "remedies": [
+     "See that your spouse wears gold or keeps hair ornaments",
+     "Avoid going barefoot"
+    ]
+   },
+   {
+    "effect": "Harmony, companionship and shared business.",
+    "remedies": [
+     "Serve red cows or give fodder",
+     "Offer bronze or milk at a place of worship"
+    ]
+   },
+   {
+    "effect": "The spouse's words carry weight; debts and guarantees are risky.",
+    "remedies": [
+     "Do not stand surety for others",
+     "Give black or bronze items or fodder in charity"
+    ]
+   },
+   {
+    "effect": "Hard work precedes fortune; money needs planning.",
+    "remedies": [
+     "Bury a small square piece of silver under a neem tree, as tradition advises",
+     "Keep silver and honey at home"
+    ]
+   },
+   {
+    "effect": "Charming at work; attachment may distract.",
+    "remedies": [
+     "Follow a clean and sober lifestyle",
+     "Keep personal hygiene and order"
+    ]
+   },
+   {
+    "effect": "Gains through the spouse, art and friends.",
+    "remedies": [
+     "Offer oil at a place of worship on Saturday",
+     "Take a pinch of kesar in milk if it suits you"
+    ]
+   },
+   {
+    "effect": "The spouse is a shield in hard times; comforts and generosity mark life.",
+    "remedies": [
+     "Let your spouse offer blue flowers or give in charity",
+     "Respect your spouse and give a cow or its fodder"
+    ]
+   }
+  ],
+  "Saturn": [
+   {
+    "effect": "Slow beginnings and lessons in patience; discipline turns the tide.",
+    "remedies": [
+     "Offer milk at the root of a banyan tree",
+     "Avoid alcohol and meat"
+    ]
+   },
+   {
+    "effect": "Careful with money and wise with age; simple habits help.",
+    "remedies": [
+     "Go to a place of worship barefoot when you can",
+     "Apply curd or milk on the forehead"
+    ]
+   },
+   {
+    "effect": "Strong will and practical sense, with uneven sibling ties.",
+    "remedies": [
+     "Care for dogs",
+     "Donate eye medicine or support an eye-care charity"
+    ]
+   },
+   {
+    "effect": "Home and mother require service; property needs patience.",
+    "remedies": [
+     "Offer milk to a well or water body in token quantity",
+     "Feed crows and buffaloes"
+    ]
+   },
+   {
+    "effect": "Responsibility for children comes with delay; pride in property harms.",
+    "remedies": [
+     "Keep almonds at a place of worship and bring half back home",
+     "Avoid building a new house too early"
+    ]
+   },
+   {
+    "effect": "Rivals and debts are overcome by persistence.",
+    "remedies": [
+     "Offer coconut or almonds in flowing water in token quantity",
+     "Feed a black dog"
+    ]
+   },
+   {
+    "effect": "Gives strength, property and practical partnership.",
+    "remedies": [
+     "Fill a flute with sugar and leave it in a lonely place, as tradition advises",
+     "Offer honey in an earthen vessel at a quiet place"
+    ]
+   },
+   {
+    "effect": "Endurance and long life, with testing changes.",
+    "remedies": [
+     "Carry a square piece of silver",
+     "Avoid alcohol and meat"
+    ]
+   },
+   {
+    "effect": "Fortune through steady ethics, property and service to elders.",
+    "remedies": [
+     "Offer rice or almonds in flowing water in token quantity",
+     "Serve teachers and the elderly"
+    ]
+   },
+   {
+    "effect": "Career by perseverance; status should not breed hardness.",
+    "remedies": [
+     "Visit a place of worship regularly",
+     "Feed people with impaired vision"
+    ]
+   },
+   {
+    "effect": "Gains through patience, trade and honest contracts.",
+    "remedies": [
+     "Place a pot of water at the door before new work",
+     "Avoid alcohol and deceit"
+    ]
+   },
+   {
+    "effect": "Quiet strength, foreign or secluded work, and savings.",
+    "remedies": [
+     "Tie almonds in black cloth and keep them in an iron box",
+     "Keep to truth and avoid alcohol"
+    ]
+   }
+  ],
+  "Rahu": [
+   {
+    "effect": "Ambition and sudden rises; restlessness needs grounding.",
+    "remedies": [
+     "Wear silver around the neck",
+     "Give wheat, jaggery and copper in charity"
+    ]
+   },
+   {
+    "effect": "Money comes and goes suddenly; harmony in the family steadies it.",
+    "remedies": [
+     "Carry a solid silver ball",
+     "Keep good relations with your mother-in-law and mother"
+    ]
+   },
+   {
+    "effect": "Fearless, far-sighted and influential.",
+    "remedies": [
+     "Keep silver at home",
+     "Avoid keeping ivory"
+    ]
+   },
+   {
+    "effect": "Peace at home depends on respect for mother and property.",
+    "remedies": [
+     "Wear silver",
+     "Avoid major roof repairs alone; renovate the whole"
+    ]
+   },
+   {
+    "effect": "Bright ideas and delays with children; study rewards.",
+    "remedies": [
+     "Keep a small silver elephant at home",
+     "Avoid alcohol and indiscretion"
+    ]
+   },
+   {
+    "effect": "Overcomes rivals and obstacles with clever strategy.",
+    "remedies": [
+     "Keep a black dog or feed one",
+     "Carry a small lead or steel ball"
+    ]
+   },
+   {
+    "effect": "Partnerships start with haste and need honesty.",
+    "remedies": [
+     "Avoid marriage before twenty-one, as tradition advises",
+     "Keep a small square piece of silver"
+    ]
+   },
+   {
+    "effect": "Ups and downs through hidden matters and litigation.",
+    "remedies": [
+     "Carry a square piece of silver",
+     "Sleep with your head to the south or east"
+    ]
+   },
+   {
+    "effect": "Faith is questioned and rebuilt; family unity helps fortune.",
+    "remedies": [
+     "Apply saffron on the forehead",
+     "Keep a dog or care for one"
+    ]
+   },
+   {
+    "effect": "Bold career moves; judgement matters more than luck.",
+    "remedies": [
+     "Cover your head with a white or blue cap",
+     "Give food to people with impaired vision"
+    ]
+   },
+   {
+    "effect": "Gains by unusual means; inherited habits must be kept clean.",
+    "remedies": [
+     "Wear gold or keep yellow items",
+     "Avoid electrical items received as gifts"
+    ]
+   },
+   {
+    "effect": "Expenses, travel and vivid dreams; a calm bedtime helps.",
+    "remedies": [
+     "Keep fennel and sugar under the pillow",
+     "Eat meals in the kitchen or dining space only"
+    ]
+   }
+  ],
+  "Ketu": [
+   {
+    "effect": "Hard-working and mobile; worry about children eases with service.",
+    "remedies": [
+     "Feed red-faced monkeys or dogs",
+     "Apply saffron on the forehead"
+    ]
+   },
+   {
+    "effect": "Travel brings earnings, with savings built slowly.",
+    "remedies": [
+     "Apply turmeric or saffron on the forehead",
+     "Keep conduct modest"
+    ]
+   },
+   {
+    "effect": "Helpful and spiritual, though siblings may live apart.",
+    "remedies": [
+     "Wear gold",
+     "Offer jaggery and rice in flowing water in token quantity"
+    ]
+   },
+   {
+    "effect": "Mother and children need attention; faith brings relief.",
+    "remedies": [
+     "Keep a dog or care for one",
+     "Give yellow items to a priest or teacher"
+    ]
+   },
+   {
+    "effect": "Children and learning benefit from the blessing of a teacher.",
+    "remedies": [
+     "Give milk and sugar in charity",
+     "Serve your teacher or priest"
+    ]
+   },
+   {
+    "effect": "Good counsel wins over rivals; small ailments of the feet are traditional signs.",
+    "remedies": [
+     "Wear a gold ring on the left hand",
+     "Keep a dog"
+    ]
+   },
+   {
+    "effect": "Partnership tests patience and is steady after the mid thirties.",
+    "remedies": [
+     "Avoid false promises",
+     "Apply saffron on the forehead"
+    ]
+   },
+   {
+    "effect": "Sudden changes and concern for the spouse's comfort.",
+    "remedies": [
+     "Keep a dog",
+     "Give a black-and-white blanket at a place of worship"
+    ]
+   },
+   {
+    "effect": "Loyal, fortunate and advanced by one's own labour.",
+    "remedies": [
+     "Keep a small rectangle of gold at home",
+     "Care for a dog and respect elders"
+    ]
+   },
+   {
+    "effect": "Career rises quietly when conduct is clean.",
+    "remedies": [
+     "Keep a silver pot of honey",
+     "Avoid indiscretion"
+    ]
+   },
+   {
+    "effect": "Good income, tempered by worry about the past.",
+    "remedies": [
+     "Keep a black dog",
+     "Wear an emerald or green stone only on competent advice"
+    ]
+   },
+   {
+    "effect": "Comfort, spiritual growth and the blessings of ancestors.",
+    "remedies": [
+     "Honour Lord Ganesha if that is your practice",
+     "Feed dogs and avoid harming them"
+    ]
+   }
+  ]
+ }
+}

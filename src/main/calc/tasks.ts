@@ -1,0 +1,47 @@
+import { localToUtc } from '@engine/astro/time'
+import type { GeoLocation } from '@engine/astro/sidereal'
+import type { CalcConfig, PanchangConfig } from '@engine/config'
+import { calculatePanchang, monthSummary, NoSunriseError, panchangAt } from '@engine/panchang'
+import { DAY_MS } from '@engine/astro/math'
+import { buildKundali, computeChart, planetIn, type RawChart } from '@engine/vedic/kundali'
+import { analyseVedic, sadeSati } from '@engine/vedic/analysis'
+import { matchKundalis } from '@engine/matching/ashtakoota'
+import { tajikaYear } from '@engine/varshphal/tajika'
+
+export interface BirthMoment extends GeoLocation {
+  birthDate: string
+  birthTime: string
+  timezone: string
+}
+
+/** Pure calculations. They run in a worker thread in the app and inline in tests. */
+export const tasks = {
+  chart: (p: { birth: BirthMoment; cfg: CalcConfig }) => computeChart(localToUtc(p.birth.birthDate, p.birth.birthTime, p.birth.timezone).ms, p.birth, p.cfg),
+  vedic(p: { raw: RawChart; cfg: PanchangConfig }) {
+    const k = buildKundali(p.raw)
+    return {
+      birthPanchang: panchangAt(k.utc, p.cfg),
+      analysis: analyseVedic(k),
+      sadeSati: sadeSati(planetIn(k, 'Moon').sign, k.utc, k.utc + 100 * 365.25 * DAY_MS, p.cfg.ayanamsa),
+    }
+  },
+  match: (p: { groom: RawChart; bride: RawChart }) => matchKundalis(buildKundali(p.groom), buildKundali(p.bride)),
+  tajika: (p: { raw: RawChart; age: number; loc: GeoLocation; cfg: CalcConfig }) => tajikaYear(buildKundali(p.raw), p.age, p.loc, p.cfg),
+  panchang(p: { date: string; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) {
+    try {
+      return { ok: true as const, value: calculatePanchang(p.date, p.timezone, p.loc, p.cfg) }
+    } catch (e) {
+      if (e instanceof NoSunriseError) return { ok: false as const, reason: e.message }
+      throw e
+    }
+  },
+  panchangMonth: (p: { year: number; month: number; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) =>
+    monthSummary(p.year, p.month, p.timezone, p.loc, p.cfg),
+}
+
+export type Tasks = typeof tasks
+export type TaskName = keyof Tasks
+export type Calculator = <K extends TaskName>(name: K, payload: Parameters<Tasks[K]>[0]) => Promise<ReturnType<Tasks[K]>>
+
+export const runTask = (name: TaskName, payload: unknown) => (tasks[name] as (p: unknown) => unknown)(payload)
+export const inlineCalculator = (async (name: TaskName, payload: unknown) => runTask(name, payload)) as Calculator

@@ -1,0 +1,46 @@
+appId: app.kundriva.desktop
+productName: Kundriva
+copyright: Copyright © 2026 Kundriva
+directories: { output: release, buildResources: build }
+files:
+  - out/**
+  - package.json
+  - '!**/*.{map,md,ts}'
+  - '!node_modules/better-sqlite3/{deps,src,build,binding.gyp}'
+  # Keep this here: a platform-level list with only exclusions makes electron-builder pack the whole project.
+  - '!node_modules/better-sqlite3/prebuilds/!(${platform}-${arch}.node)'
+  - '!node_modules/node-addon-api'
+  - '!node_modules/astronomy-engine/**/*.min.js'
+asarUnpack: ['**/*.node']
+# better-sqlite3 ships ABI-stable binaries for every platform, so nothing is compiled.
+npmRebuild: false
+publish: null
+electronLanguages: [en-US]
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  grantFileProtocolExtraPrivileges: false
+win:
+  target: [{ target: nsis, arch: [x64] }]
+  icon: build/icon.ico
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  # Uninstalling never deletes personal data. The app has its own "Delete all data".
+  deleteAppDataOnUninstall: false
+  artifactName: Kundriva-Setup-${version}-${arch}.${ext}
+linux:
+  target: [{ target: AppImage, arch: [x64] }, { target: deb, arch: [x64] }]
+  icon: build/icon.png
+  category: Education
+  syncDesktopName: true
+  maintainer: Kundriva
+  synopsis: Offline Vedic astrology, Lal Kitab and Panchang
+  artifactName: Kundriva-${version}-${arch}.${ext}
+deb:
+  # electron-builder's defaults plus libgbm1 and libasound2, which minimal systems lack.
+  depends: [libgtk-3-0, libnotify4, libnss3, libxss1, libxtst6, xdg-utils, libatspi2.0-0, libuuid1, libsecret-1-0, libgbm1, libasound2]

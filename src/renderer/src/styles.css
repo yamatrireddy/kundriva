@@ -1,0 +1,29 @@
+@import 'tailwindcss';
+
+:root {
+  --paper: #fbf7f0; --panel: #ffffff; --rail: #2b1a35; --rail-ink: #e9dff0; --rail-active: #f0b352;
+  --ink: #241a2e; --muted: #6a5f73; --line: #e6dccd; --accent: #a32a22; --accent-ink: #ffffff; --accent-soft: #f8e7e0;
+  --gold: #8f5f14; --good: #21683f; --good-soft: #e2f1e6; --warn: #8a4b06; --warn-soft: #fbeed3;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --paper: #17111d; --panel: #211929; --rail: #110c16; --rail-ink: #d9cde2; --rail-active: #f0b352;
+  --ink: #f1eaf5; --muted: #b0a3bb; --line: #3a2e45; --accent: #f0907f; --accent-ink: #2a0d09; --accent-soft: #43231f;
+  --gold: #e3b15f; --good: #8fd3a8; --good-soft: #1d3627; --warn: #f0c27a; --warn-soft: #3d2d12;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-paper: var(--paper); --color-panel: var(--panel); --color-rail: var(--rail); --color-rail-ink: var(--rail-ink); --color-rail-active: var(--rail-active);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold); --color-good: var(--good); --color-good-soft: var(--good-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans', Ubuntu, system-ui, sans-serif;
+  --font-display: Georgia, 'Noto Serif', 'DejaVu Serif', serif;
+}
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-paper text-ink font-sans text-[15px] leading-relaxed; }
+  h1, h2, h3 { @apply font-display text-balance; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button:not(:disabled), select, summary { cursor: pointer; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

@@ -1,0 +1,58 @@
+import { create } from 'zustand'
+import { DEFAULT_SETTINGS, type Profile, type Settings } from '@shared/contracts'
+import { call } from './api'
+
+export type Route = 'dashboard' | 'generate' | 'matching' | 'lalkitab' | 'vedic' | 'panchang' | 'dasha' | 'varshphal' | 'profiles' | 'reports' | 'settings'
+interface Toast { id: number; text: string; tone: 'info' | 'error' }
+interface State {
+  route: Route
+  profiles: Profile[]
+  profileId: string | null
+  editing: Profile | null
+  settings: Settings
+  ready: boolean
+  toasts: Toast[]
+  go: (route: Route, profileId?: string) => void
+  edit: (p: Profile) => void
+  select: (id: string) => void
+  load: () => Promise<void>
+  refreshProfiles: () => Promise<void>
+  saveSettings: (patch: Partial<Settings>) => Promise<void>
+  notify: (text: string, tone?: Toast['tone']) => void
+  dismiss: (id: number) => void
+  /** Run an action and show any failure to the user. */
+  attempt: <T>(fn: () => Promise<T>) => Promise<T | undefined>
+}
+
+let toastId = 0
+export const useApp = create<State>((set, get) => ({
+  route: 'dashboard', profiles: [], profileId: null, editing: null, settings: DEFAULT_SETTINGS, ready: false, toasts: [],
+  go: (route, profileId) => set((s) => ({ route, editing: null, profileId: profileId ?? s.profileId })),
+  edit: (p) => set({ route: 'generate', editing: p }),
+  select: (profileId) => set({ profileId }),
+  load: async () => {
+    const [settings] = await Promise.all([call('settings:get'), get().refreshProfiles()])
+    set({ settings, ready: true })
+  },
+  refreshProfiles: async () => {
+    const profiles = await call('profiles:list', {})
+    set((s) => ({ profiles, profileId: profiles.some((p) => p.id === s.profileId) ? s.profileId : (profiles[0]?.id ?? null) }))
+  },
+  saveSettings: async (patch) => {
+    await get().attempt(async () => set({ settings: await call('settings:update', patch) }))
+  },
+  notify: (text, tone = 'info') => {
+    const id = ++toastId
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { id, text, tone }] }))
+    if (tone === 'info') setTimeout(() => get().dismiss(id), 6000)
+  },
+  dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
+  attempt: async (fn) => {
+    try {
+      return await fn()
+    } catch (e) {
+      get().notify(e instanceof Error ? e.message : String(e), 'error')
+      return undefined
+    }
+  },
+}))
