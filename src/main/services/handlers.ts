@@ -16,6 +16,8 @@ import type { CalendarDay } from '@engine/calendar'
 import type { Panchang } from '@engine/panchang'
 import type { Rashifal } from '@engine/rashifal'
 import type { TajikaYear } from '@engine/varshphal/tajika'
+import { Assistant, type ModelSpec } from '../ai/assistant'
+import type { ModelRunner } from '../ai/protocol'
 import type { Calculator } from '../calc/tasks'
 import { integrityProblems, removeDatabaseFiles, type DatabaseHolder } from '../db/database'
 import { AppError } from '../errors'
@@ -27,6 +29,9 @@ export interface Deps {
   holder: DatabaseHolder
   backup: BackupService
   calc: Calculator
+  /** Runs the local model, and which file it takes if not the tested one. */
+  model: ModelRunner
+  modelSpec?: ModelSpec
   /** The bundled place list. */
   placesFile: string
   /** Where this computer is now, from the operating system. */
@@ -66,6 +71,7 @@ const safeName = (s: string) => s.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').rep
 
 export function createHandlers(deps: Deps) {
   const repo = new Repository(deps.holder)
+  const assistant = new Assistant(repo, deps.model, deps.modelSpec)
   /** Derived analyses, kept in memory for the session only. */
   const memo = new Map<string, unknown>()
   const cached = async <T>(key: string, make: () => Promise<T>): Promise<T> => {
@@ -306,7 +312,10 @@ export function createHandlers(deps: Deps) {
     },
 
     'settings:get': async () => repo.getSettings(),
-    'settings:update': async (i) => repo.updateSettings(i),
+    'settings:update': async (i) => {
+      if (i.ask === false) assistant.stop()
+      return repo.updateSettings(i)
+    },
     'history:list': async () => repo.listHistory(),
     'history:clear': async () => repo.clearHistory(),
 
@@ -324,6 +333,16 @@ export function createHandlers(deps: Deps) {
     },
     'backup:auto': async () => deps.backup.auto(repo.getSettings().autoBackupKeep),
     'backup:listAuto': async () => deps.backup.listAuto(),
+
+    'ai:status': async () => assistant.status(),
+    'ai:choose': async () => {
+      const path = await deps.dialogs.open('Choose the model file', [{ name: 'Model', extensions: ['gguf'] }])
+      if (path) await assistant.choose(path)
+      return { chosen: !!path }
+    },
+    'ai:understand': async (i) => assistant.understand(i.question),
+    'ai:explain': async (i) => ({ text: await assistant.explain(i.question, i.facts) }),
+    'ai:cancel': async () => assistant.cancel(),
 
     'data:exportAll': async () =>
       exportFile('Export all data', `Kundriva-export-${today()}`, {
@@ -348,6 +367,7 @@ export function createHandlers(deps: Deps) {
       return { imported: fresh.length, skipped: profiles.length - fresh.length }
     },
     'data:deleteAll': async (_confirmed) => {
+      assistant.stop()
       deps.holder.close()
       removeDatabaseFiles(deps.holder.path)
       deps.backup.deleteAll()

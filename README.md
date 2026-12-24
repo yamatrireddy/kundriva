@@ -25,6 +25,7 @@ npm run dev            # run with live reload
 | `npx electron scripts/build-icon.mjs` | Redraw the application icon |
 | `npm run dist:win` | Windows installer in `release/` |
 | `npm run dist:linux` | Linux AppImage and deb in `release/`, on a Linux computer |
+| `npx playwright test ask` | Try the optional AI model, with `KUNDRIVA_AI_MODEL` set to its file |
 | `node scripts/smoke-packaged.mjs <executable>` | Check a packaged build |
 
 Windows cannot create the symbolic links an AppImage needs. To build the Linux packages there, use Docker after `npm run build`. This also installs the deb in the container and tests it:

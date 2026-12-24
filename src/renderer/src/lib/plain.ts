@@ -1,4 +1,4 @@
-import type { Panchang } from '@engine/panchang'
+import { outside, type Panchang } from '@engine/panchang'
 import type { Graha } from '@engine/astro/ephemeris'
 import type { SignReading } from '@engine/rashifal'
 import type { DashaPeriod } from '@engine/dasha/vimshottari'
@@ -32,6 +32,16 @@ export function rahuKaal(p: Pick<Panchang, 'rahuKaal' | 'timezone'>, now: number
   if (now !== null && now >= p.rahuKaal.end) return `Rahu Kaal is over for today. It was from ${from} to ${to}.`
   if (now !== null && now >= p.rahuKaal.start) return `Rahu Kaal is running now, until ${to}. By tradition, new work waits until it ends.`
   return `Rahu Kaal is from ${from} to ${to}. By tradition, new work is not started in that time.`
+}
+
+/** On some weekdays Rahu Kaal covers a part of Abhijit Muhurta. Then only the clear part counts as good. */
+export function goodTimeLine(p: Pick<Panchang, 'abhijit' | 'rahuKaal' | 'timezone'>, day = 'Today'): string {
+  const span = (x: { start: number; end: number }) => `from ${clock(x.start, p.timezone)} to ${clock(x.end, p.timezone)}`
+  // Less than a minute would read as the same time twice.
+  const clear = outside(p.abhijit, p.rahuKaal).filter((x) => x.end - x.start >= 60_000)
+  if (clear.length === 1 && clear[0]!.start === p.abhijit.start && clear[0]!.end === p.abhijit.end) return `${day}, a good time by tradition is Abhijit Muhurta, ${span(p.abhijit)}.`
+  if (!clear.length) return `${day}, Rahu Kaal covers all of Abhijit Muhurta, so it gives no good time.`
+  return `${day}, a good time by tradition is ${clear.map(span).join(' and ')}. That is the part of Abhijit Muhurta outside Rahu Kaal.`
 }
 
 /** Tithi and nakshatra change during the day, so each is given with its end. */

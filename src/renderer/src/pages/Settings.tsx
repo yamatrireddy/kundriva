@@ -3,6 +3,7 @@ import { AYANAMSA_IDS, ayanamsaLabel } from '@engine/astro/ayanamsa'
 import { PROVIDER_IDS, PROVIDERS } from '@engine/astro/sidereal'
 import { REGIONAL_PRESETS } from '@engine/config'
 import { LANGUAGE_LABELS, LANGUAGES } from '@engine/i18n/names'
+import { AI_MODEL } from '@shared/ai'
 import { placeSchema, type Place, type Settings as S } from '@shared/contracts'
 import { PlaceFields } from '../components/PlaceFields'
 import { Badge, Button, ConfirmDialog, Dialog, Field, Input, PageHeader, Panel, Select, Table } from '../components/ui'
@@ -21,6 +22,8 @@ export default function Settings() {
   const info = useQuery('info', () => call('app:info'))
   const auto = useQuery('auto', () => call('backup:listAuto'))
   const rules = useQuery('rules', () => call('rulesets:list'))
+  const model = useQuery('model', () => call('ai:status'))
+  const [checking, setChecking] = useState(false)
   const history = useQuery('history', () => call('history:list'))
   const pick = <K extends keyof S>(label: string, key: K, options: [S[K], string][], hint?: string) => (
     <Field label={label} hint={hint}>{(p) => <Select {...p} value={String(s[key])} onChange={(e) => void saveSettings({ [key]: options.find(([v]) => String(v) === e.target.value)![0] })}>{options.map(([v, l]) => <option key={String(v)} value={String(v)}>{l}</option>)}</Select>}</Field>
@@ -52,6 +55,11 @@ export default function Settings() {
           <div className="plain mt-5"><div><h3 className="hud-title mb-1">Add an Indian voice</h3>
             <p className="text-sm">Kundriva prefers Microsoft Ravi or Heera, the English (India) voices, but neither is installed. In Windows, open Settings, Time &amp; language, Speech. Under Manage voices choose Add voices, then English (India). When it has finished, restart Kundriva: the voice is used by itself while Voice is set to Automatic.</p></div></div>
         )}</Panel>
+        <Panel title="Ask Kundriva" actions={<Button disabled={checking} aria-busy={checking} onClick={() => { setChecking(true); void attempt(async () => { if ((await call('ai:choose')).chosen) notify('The model file is ready.') }).then(() => { setChecking(false); model.reload() }) }}>{checking ? 'Checking…' : 'Choose model file'}</Button>}>
+          <div className="grid gap-4 sm:grid-cols-2">{pick('Typed questions (trial)', 'ask', [[false, 'Off'], [true, 'On']], 'In English. The button is in the bar at the top.')}
+            <div><p className="hud-label">Model file</p><p role="status">{model.data?.model === 'ready' ? <Badge tone="good">Ready</Badge> : model.data?.model === 'missing' ? <Badge tone="warn">Moved, changed or deleted</Badge> : <Badge>Not chosen</Badge>}</p></div></div>
+          <p className="mt-4 max-w-[75ch] text-sm text-muted">An AI model on this computer reads your question and words the answer. All results come from Kundriva’s own calculations. Kundriva does not download the model: get <b className="break-all">{AI_MODEL.file}</b> ({(AI_MODEL.size / 1e9).toFixed(1)} GB) from <span className="break-all">{AI_MODEL.page}</span> with your browser, then choose it here. While in use it needs about 3 GB of memory. Questions are not saved or sent.</p>
+        </Panel>
         <Panel title="Calculation"><div className="grid gap-4 sm:grid-cols-2">
           {pick('Ayanamsa', 'ayanamsa', AYANAMSA_IDS.map((i) => [i, ayanamsaLabel(i)]))}
           {pick('Rahu and Ketu', 'nodeType', [['mean', 'Mean node'], ['true', 'True node']])}
@@ -100,8 +108,8 @@ export default function Settings() {
         </Panel>
       </div>
       {prompt === 'delete' && <ConfirmDialog title="Delete all data?" typed="DELETE" action="Delete everything" onClose={() => setPrompt(null)} text="Every profile, Kundali, match, report, setting and automatic backup on this computer will be deleted. Backups and exports you saved elsewhere are not touched."
-        onConfirm={() => void attempt(async () => { await call('data:deleteAll', { confirm: 'DELETE' }); await load(); for (const q of [info, auto, rules, history]) q.reload(); notify('All local data was deleted.') })} />}
-      {(prompt === 'backup' || prompt === 'restore') && <PassphraseDialog mode={prompt} onClose={() => setPrompt(null)} onDone={() => { auto.reload(); info.reload(); rules.reload(); history.reload() }} />}
+        onConfirm={() => void attempt(async () => { await call('data:deleteAll', { confirm: 'DELETE' }); await load(); for (const q of [info, auto, rules, history, model]) q.reload(); notify('All local data was deleted.') })} />}
+      {(prompt === 'backup' || prompt === 'restore') && <PassphraseDialog mode={prompt} onClose={() => setPrompt(null)} onDone={() => { auto.reload(); info.reload(); rules.reload(); history.reload(); model.reload() }} />}
     </>
   )
 }

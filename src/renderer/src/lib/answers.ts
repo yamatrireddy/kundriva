@@ -4,7 +4,7 @@ import { buildKundali } from '@engine/vedic/kundali'
 import { call } from './api'
 import type { Question } from './commands'
 import { todayIn } from './format'
-import { birthLine, clock, dayLine, dayOf, periodLine, rahuKaal, rashifalLine, sign, starLine, tithiLine } from './plain'
+import { birthLine, clock, dayLine, dayOf, goodTimeLine, periodLine, rahuKaal, rashifalLine, sign, starLine, tithiLine } from './plain'
 import { useApp } from './store'
 
 /** Answers a spoken question from the same calculations the screens use. */
@@ -48,7 +48,7 @@ export async function answer(q: Question): Promise<string> {
     case 'rahu': return `${q.tomorrow ? 'Tomorrow, ' : ''}${rahuKaal(p, q.tomorrow ? null : now)}`
     case 'sunrise': return `${day}, sunrise in ${place.placeName} is at ${clock(p.sunrise, p.timezone)}.`
     case 'sunset': return `${day}, sunset in ${place.placeName} is at ${clock(p.sunset, p.timezone)}.`
-    case 'goodTime': return `${day}, a good time by tradition is Abhijit Muhurta, from ${clock(p.abhijit.start, p.timezone)} to ${clock(p.abhijit.end, p.timezone)}. ${rahuKaal(p, q.tomorrow ? null : now)}`
+    case 'goodTime': return `${goodTimeLine(p, day)} ${rahuKaal(p, q.tomorrow ? null : now)}`
     case 'day': return `${day} is ${p.vara.english}, ${dayOf(p.sunrise, p.timezone)}.`
     case 'today': return `${day}: ${dayLine(p, q.tomorrow ? null : now)}`
   }

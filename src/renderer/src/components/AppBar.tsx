@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CircleHelp, FileText, LogOut, Moon, Plus, Settings2, SlidersHorizontal, Sun, Users } from 'lucide-react'
+import { CircleHelp, FileText, LogOut, MessageCircleQuestion, Moon, Plus, Settings2, SlidersHorizontal, Sun, Users } from 'lucide-react'
 import { call } from '../lib/api'
 import { useListen } from '../lib/listen'
 import { SCREEN_NAMES, useApp, type Route } from '../lib/store'
@@ -38,6 +38,7 @@ export function AppBar({ screens }: { screens: { id: Route; label: string }[] })
           onPick={(i) => { setText(''); input.current?.blur(); hits[i]!.open() }} onCancel={() => setText('')} empty={q ? 'No person or screen matches.' : null} />
       </div>
       <div className="flex items-center justify-end gap-2">
+      {settings.ask && <button type="button" className={icon} aria-label={SCREEN_NAMES.ask} title={SCREEN_NAMES.ask} aria-current={route === 'ask' ? 'page' : undefined} onClick={() => go('ask')}><MessageCircleQuestion size={18} aria-hidden /></button>}
       <button type="button" className={icon} aria-label={labels} title={labels} onClick={() => void saveSettings({ navCollapsed: !settings.navCollapsed })}><svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-current" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><LabelsGlyph off={settings.navCollapsed} /></svg></button>
       <button type="button" className={icon} aria-label={voice} title={voice} onClick={() => { hush(); refreshVoices(); void saveSettings({ voice: !settings.voice }) }}><VoiceIcon on={settings.voice} /></button>
       <button type="button" className={icon} aria-label={dark ? 'Use light theme' : 'Use dark theme'} title={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => void saveSettings({ theme: dark ? 'light' : 'dark' })}>{dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}</button>

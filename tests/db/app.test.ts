@@ -13,7 +13,9 @@ import { createHandlers, type Handlers } from '../../src/main/services/handlers'
 import { resolveAsset } from '../../src/main/security/session'
 import { CHANNELS } from '@shared/channels'
 import { inputSchemas, type ProfileInput } from '@shared/contracts'
-import { vi } from 'vitest'
+import { vi, type Mock } from 'vitest'
+import { createHash } from 'node:crypto'
+import type { ModelRunner } from '../../src/main/ai/protocol'
 
 vi.mock('electron', () => ({ ipcMain: {}, net: {}, protocol: {}, session: {} }))
 
@@ -29,12 +31,16 @@ let h: Handlers
 let openPath: string | null
 let savePath: string | null
 let html = ''
+let model: { [K in keyof ModelRunner]: Mock<ModelRunner[K]> }
+const MODEL = Buffer.from('a small stand-in for the model')
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), 'kundriva-'))
   holder = new DatabaseHolder(join(dir, 'kundriva.db'))
   backup = new BackupService(holder, join(dir, 'backups'))
+  model = { understand: vi.fn(async () => ({ topic: 'tithi' as const })), explain: vi.fn(async () => 'Today is Purnima.'), cancel: vi.fn(), stop: vi.fn() }
   h = createHandlers({
+    model, modelSpec: { name: 'Test model', file: 'test.gguf', size: MODEL.length, sha256: createHash('sha256').update(MODEL).digest('hex') },
     holder, backup, calc: inlineCalculator, placesFile: 'resources/places.tsv.br', position: async () => ({ latitude: 17.385, longitude: 78.4867 }), version: 'test', clearBrowserData: async () => {},
     window: { maximized: () => false, minimize() {}, toggleMaximize() {}, close() {} },
     renderPdf: async (x) => ((html = x), Buffer.from('%PDF-test')),
@@ -71,6 +77,53 @@ describe('database', () => {
     const plan = (sql: string) => JSON.stringify(holder.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all())
     expect(plan('SELECT * FROM reports ORDER BY created_at DESC')).toContain('idx_reports_created')
     expect(plan("SELECT * FROM kundali_records WHERE profile_id = 'a' AND input_hash = 'b'")).toContain('USING INDEX')
+  })
+})
+
+describe('ask kundriva', () => {
+  const chooseModel = async (data: Buffer = MODEL) => { openPath = join(dir, 'test.gguf'); writeFileSync(openPath, data); return dispatch(h, 'ai:choose', undefined) }
+  const ask = (question = 'What is the tithi?') => dispatch(h, 'ai:understand', { question })
+  it('is off by default and never starts the model then', async () => {
+    expect((await h['settings:get']()).ask).toBe(false)
+    await chooseModel()
+    expect(await ask()).toMatchObject({ ok: false, error: { code: 'AI' } })
+    expect(await dispatch(h, 'ai:explain', { question: 'a', facts: ['b'] })).toMatchObject({ ok: false, error: { code: 'AI' } })
+    expect(model.understand).not.toHaveBeenCalled()
+    expect(model.explain).not.toHaveBeenCalled()
+  })
+  it('accepts only the tested file and does not reveal where it is', async () => {
+    await h['settings:update']({ ask: true })
+    expect(await ask()).toMatchObject({ ok: false, error: { message: expect.stringContaining('Choose the model file') } })
+    const same = Buffer.from(MODEL); same[0]! ^= 1
+    for (const bad of [Buffer.from('short'), same]) expect(await chooseModel(bad)).toMatchObject({ ok: false, error: { code: 'AI' } })
+    expect(await h['ai:status']()).toEqual({ model: 'none' })
+    expect(await chooseModel()).toEqual({ ok: true, data: { chosen: true } })
+    expect(await h['ai:status']()).toEqual({ model: 'ready' })
+    expect(JSON.stringify(await h['settings:get']())).not.toContain('test.gguf')
+    expect(await ask()).toMatchObject({ ok: true, data: { topic: 'tithi' } })
+    expect(model.understand).toHaveBeenCalledWith(openPath, 'What is the tithi?')
+  })
+  it('refuses a file that changed after it was chosen', async () => {
+    await h['settings:update']({ ask: true })
+    await chooseModel()
+    writeFileSync(openPath!, 'something else')
+    expect(await h['ai:status']()).toEqual({ model: 'missing' })
+    expect(await ask()).toMatchObject({ ok: false, error: { message: expect.stringContaining('choose it again') } })
+    rmSync(openPath!)
+    expect(await h['ai:status']()).toEqual({ model: 'missing' })
+  })
+  it('frees the model when it is turned off and keeps no question', async () => {
+    await h['settings:update']({ ask: true })
+    await chooseModel()
+    await ask('A very private question')
+    await h['settings:update']({ ask: false })
+    expect(model.stop).toHaveBeenCalled()
+    expect(JSON.stringify([await h['history:list'](), holder.db.prepare('SELECT * FROM app_settings').all()])).not.toContain('private')
+  })
+  it('limits what can be sent to the model', async () => {
+    expect(await ask(' ')).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
+    expect(await ask('x'.repeat(301))).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
+    expect(await dispatch(h, 'ai:explain', { question: 'a', facts: [] })).toMatchObject({ ok: false, error: { code: 'VALIDATION' } })
   })
 })
 

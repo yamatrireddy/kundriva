@@ -12,7 +12,7 @@ const alias = {
 export default defineConfig({
   main: {
     resolve: { alias },
-    build: { rollupOptions: { external: ['better-sqlite3', 'electron'] } },
+    build: { rollupOptions: { external: ['better-sqlite3', 'electron', 'node-llama-cpp'] } },
   },
   preload: {
     resolve: { alias },

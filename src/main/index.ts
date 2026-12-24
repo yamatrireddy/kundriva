@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, Menu } from 'electron'
+import { modelProcess } from './ai/process'
 import { DatabaseHolder } from './db/database'
 import { workerCalculator } from './calc/pool'
 import { registerIpc } from './ipc'
@@ -60,8 +61,9 @@ function start(): void {
   }
   const backup = new BackupService(holder, join(userData, 'backups'))
   const calc = workerCalculator()
+  const model = modelProcess()
   const handlers = createHandlers({
-    holder, backup, calc: calc.run, renderPdf, version: app.getVersion(), placesFile: join(app.getAppPath(), 'resources/places.tsv.br'),
+    holder, backup, calc: calc.run, model, renderPdf, version: app.getVersion(), placesFile: join(app.getAppPath(), 'resources/places.tsv.br'),
     position: () => currentPosition(),
     clearBrowserData: async () => {
       await defaultSession().clearStorageData()
@@ -96,6 +98,7 @@ function start(): void {
   })
   app.on('will-quit', () => {
     calc.stop()
+    model.stop()
     holder.close()
   })
 }

@@ -27,6 +27,7 @@ const NAV: { id: Route; label: string; page: ComponentType }[] = [
   { id: 'profiles', label: SCREEN_NAMES.profiles, page: lazy(() => import('./pages/Profiles')) },
   { id: 'reports', label: SCREEN_NAMES.reports, page: lazy(() => import('./pages/Reports')) },
   { id: 'settings', label: SCREEN_NAMES.settings, page: lazy(() => import('./pages/Settings')) },
+  { id: 'ask', label: SCREEN_NAMES.ask, page: lazy(() => import('./pages/Ask')) },
 ]
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -104,6 +105,7 @@ export function App() {
   useEffect(() => { if (sounds) void wakeSound() }, [sounds])
   useEffect(() => { void attempt(load) }, [attempt, load])
   const compact = useApp((s) => s.settings.navCollapsed)
+  const asking = useApp((s) => s.settings.ask)
   const startScreen = useApp((s) => s.settings.startScreen)
   const [started, setStarted] = useState(false)
   const entered = ready && (started || !startScreen)
@@ -125,7 +127,7 @@ export function App() {
   )
   function shell() { return (
     <div className={`shell relative flex h-full flex-col ${compact ? 'shell-compact' : ''}`}>
-      <AppBar screens={NAV} />
+      <AppBar screens={asking ? NAV : NAV.filter((n) => n.id !== 'ask')} />
       <OrbitMenu compact={compact} />
       <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-6xl px-3 pt-6">
         <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading screen label="Opening" />}><div className="screen-in"><Page /></div></Suspense></Boundary>

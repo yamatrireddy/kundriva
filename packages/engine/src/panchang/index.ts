@@ -56,6 +56,10 @@ export interface Panchang {
   brahmaMuhurta: Period
 }
 
+/** The parts of `a` that lie outside `b`, in order. */
+export const outside = (a: Period, b: Period): Period[] =>
+  [{ start: a.start, end: Math.min(a.end, b.start) }, { start: Math.max(a.start, b.end), end: a.end }].filter((x) => x.end > x.start)
+
 /** Raised when the Sun does not rise or set, so the Panchang day is undefined. */
 export class NoSunriseError extends Error {
   constructor(date: string) {

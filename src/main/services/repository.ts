@@ -223,6 +223,14 @@ export class Repository {
     if (rows.some((r) => r.key === 'place') && !rows.some((r) => r.key === 'followLocation')) out['followLocation'] = false
     return out as Settings
   }
+  /** Values the renderer cannot read or set. They are not part of the settings and are never exported. */
+  getInternal(key: string): unknown {
+    const row = this.db.prepare('SELECT value_json AS v FROM app_settings WHERE key = ?').get(key) as { v: string } | undefined
+    return row && JSON.parse(row.v)
+  }
+  setInternal(key: string, value: unknown): void {
+    this.db.prepare('INSERT INTO app_settings VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json').run(key, JSON.stringify(value))
+  }
   updateSettings(patch: Partial<Settings>): Settings {
     this.transaction(() => {
       const put = this.db.prepare('INSERT INTO app_settings VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value_json = excluded.value_json')

@@ -3,6 +3,7 @@ import { AYANAMSA_IDS } from '@engine/astro/ayanamsa'
 import { isValidTimezone } from '@engine/astro/time'
 import { PROVIDER_IDS } from '@engine/astro/sidereal'
 import { CALENDARS, LANGUAGES } from '@engine/i18n/names'
+import { factsSchema, questionSchema } from './ai'
 import type { Channel } from './channels'
 
 const id = z.uuid()
@@ -68,6 +69,8 @@ export const settingsSchema = z.strictObject({
   /** Voice commands: never, after the button, or always after the wake word. The microphone is refused while this is off. */
   listen: z.enum(['off', 'button', 'wake']),
   startScreen: z.boolean(),
+  /** Typed questions, answered with a local model that the user supplies. */
+  ask: z.boolean(),
   autoBackup: z.boolean(),
   autoBackupKeep: z.number().int().min(1).max(30),
 })
@@ -78,7 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   panchangProvider: 'astronomy-engine', monthSystem: 'purnimanta', yearStart: 'chaitra', sunrise: 'upperLimb',
   place: { placeName: 'New Delhi, India', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata' },
   followLocation: true, language: 'en', calendar: 'hindu',
-  lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, voice: true, voiceName: '', voiceRate: 1, sounds: true, listen: 'button', startScreen: true, autoBackup: true, autoBackupKeep: 7,
+  lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, voice: true, voiceName: '', voiceRate: 1, sounds: true, listen: 'button', startScreen: true, ask: false, autoBackup: true, autoBackupKeep: 7,
 }
 
 export const REPORT_KINDS = ['kundali', 'lalkitab', 'varshphal', 'matching'] as const
@@ -132,6 +135,11 @@ export const inputSchemas = {
   'backup:restore': z.strictObject({ passphrase: z.string().max(256).optional() }),
   'backup:auto': none,
   'backup:listAuto': none,
+  'ai:status': none,
+  'ai:choose': none,
+  'ai:understand': z.strictObject({ question: questionSchema }),
+  'ai:explain': z.strictObject({ question: questionSchema, facts: factsSchema }),
+  'ai:cancel': none,
   'data:exportAll': none,
   'data:exportProfile': byProfile,
   'data:import': none,
@@ -139,7 +147,7 @@ export const inputSchemas = {
 } satisfies Record<Channel, z.ZodType>
 
 export type Inputs = { [C in Channel]: z.infer<(typeof inputSchemas)[C]> }
-export type ErrorCode = 'VALIDATION' | 'NOT_FOUND' | 'CONFLICT' | 'CALCULATION' | 'BACKUP' | 'PASSPHRASE' | 'LOCATION' | 'INTERNAL'
+export type ErrorCode = 'VALIDATION' | 'NOT_FOUND' | 'CONFLICT' | 'CALCULATION' | 'BACKUP' | 'PASSPHRASE' | 'LOCATION' | 'AI' | 'INTERNAL'
 export type Result<T> = { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } }
 
 export const EXPORT_FORMAT = 'kundriva-export'

@@ -1,18 +1,20 @@
 // Starts a packaged build with a throwaway data folder and checks the parts that only
 // packaging can break: asar loading, the native SQLite binary, the worker and PDF output.
+// With KUNDRIVA_AI_MODEL set to the path of the model file, it also asks the packaged model a question.
 // Usage: node scripts/smoke-packaged.mjs <path to executable> [extra args]
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { listPackage } from '@electron/asar'
 import { chromium } from '@playwright/test'
+import Database from 'better-sqlite3'
 
 const [exe, ...extra] = process.argv.slice(2)
 const packed = listPackage(join(dirname(exe), 'resources/app.asar'), { isPack: false }).map((f) => f.replaceAll('\\', '/'))
 const stray = packed.filter((f) => !/^\/(out|resources|node_modules|package\.json)(\/|$)/.test(f))
 const natives = packed.filter((f) => f.endsWith('.node'))
-if (stray.length || natives.length !== 1) {
+if (stray.length || natives.filter((f) => !f.includes('/@node-llama-cpp/')).length !== 1 || !natives.some((f) => f.includes('/@node-llama-cpp/')) || natives.some((f) => /cuda|vulkan/.test(f))) {
   console.error('Unexpected files in the package:', stray.slice(0, 10), natives)
   process.exit(1)
 }
@@ -46,6 +48,20 @@ try {
   await page.getByRole('button', { name: 'Give a command' }).click()
   await page.getByRole('heading', { name: 'Panchang', level: 1 }).waitFor({ timeout: 20_000 })
   console.log('Voice command understood.')
+  const model = process.env.KUNDRIVA_AI_MODEL
+  if (model) {
+    // The file dialog cannot be driven from here, so the choice is written as the app would.
+    const { size, mtimeMs } = statSync(model)
+    const db = new Database(join(dir, 'kundriva.db'))
+    db.prepare('INSERT INTO app_settings VALUES (?, ?)').run('aiModelFile', JSON.stringify({ path: model, size, mtimeMs }))
+    db.close()
+    const said = await page.evaluate(async () => {
+      await window.kundriva['settings:update']({ ask: true })
+      return [await window.kundriva['ai:understand']({ question: 'What is the tithi today?' }), await window.kundriva['ai:explain']({ question: 'What is the tithi today?', facts: ['Today is Purnima.'] })]
+    })
+    console.log(JSON.stringify(said))
+    if (said[0].data?.topic !== 'tithi' || !said[1].data?.text.includes('Purnima')) throw new Error('The packaged model did not answer')
+  }
   await browser.close()
   console.log('Packaged application works.')
   code = 0

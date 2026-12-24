@@ -13,6 +13,7 @@ export const CHANNELS = [
   'settings:get', 'settings:update',
   'history:list', 'history:clear',
   'backup:create', 'backup:restore', 'backup:auto', 'backup:listAuto',
+  'ai:status', 'ai:choose', 'ai:understand', 'ai:explain', 'ai:cancel',
   'data:exportAll', 'data:exportProfile', 'data:import', 'data:deleteAll',
 ] as const
 export type Channel = (typeof CHANNELS)[number]

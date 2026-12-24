@@ -2,12 +2,12 @@ import { create } from 'zustand'
 import { DEFAULT_SETTINGS, type Place, type Profile, type Settings } from '@shared/contracts'
 import { call } from './api'
 
-export type Route = 'dashboard' | 'generate' | 'matching' | 'lalkitab' | 'vedic' | 'panchang' | 'rashifal' | 'dasha' | 'varshphal' | 'profiles' | 'reports' | 'settings'
+export type Route = 'dashboard' | 'generate' | 'matching' | 'lalkitab' | 'vedic' | 'panchang' | 'rashifal' | 'dasha' | 'varshphal' | 'profiles' | 'reports' | 'settings' | 'ask'
 export const SCREEN_NAMES: Record<Route, string> = {
   dashboard: 'Dashboard', generate: 'Generate Kundali', matching: 'Kundali Matching', lalkitab: 'Lal Kitab', vedic: 'Vedic Astrology', panchang: 'Panchang',
-  rashifal: 'Rashifal', dasha: 'Dasha', varshphal: 'Varshphal', profiles: 'Saved Profiles', reports: 'Reports', settings: 'Settings',
+  rashifal: 'Rashifal', dasha: 'Dasha', varshphal: 'Varshphal', profiles: 'Saved Profiles', reports: 'Reports', settings: 'Settings', ask: 'Ask Kundriva',
 }
-/** The main menu, in order from left to right. */
+/** The main menu, in order from left to right. It has twelve places, so Ask Kundriva opens from the bar at the top. */
 export const SCREEN_MENU: Route[] = ['dashboard', 'generate', 'vedic', 'lalkitab', 'matching', 'panchang', 'rashifal', 'dasha', 'varshphal', 'profiles', 'reports', 'settings']
 interface Toast { id: number; text: string; tone: 'info' | 'error' }
 interface State {

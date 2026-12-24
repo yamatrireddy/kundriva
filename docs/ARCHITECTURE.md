@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-React renderer (sandboxed)  ->  preload: 43 fixed functions  ->  ipc.ts: sender check + Zod
+React renderer (sandboxed)  ->  preload: 49 fixed functions  ->  ipc.ts: sender check + Zod
                                                                        |
                                          handlers.ts  ->  repository.ts  ->  SQLite
                                               |
@@ -35,6 +35,22 @@ There is no server. `packages/engine` imports only `astronomy-engine` and `zod`,
 ## Voice commands
 
 `lib/listen.ts` runs the microphone and the engine, and `lib/commands.ts` holds the phrases. The engine gets a closed phrase list, so other talk comes back as unknown. Vosk's small models know no Sanskrit, so each term lists English sound-alikes, found by decoding synthesised speech. Names are matched the same way at run time. `interpret` takes polite words and `today`, `tomorrow` or `of <name>` off a sentence until a known phrase is left. `lib/answers.ts` answers questions from the same calculations as the screens, and `lib/plain.ts` words them. The model is loaded on first use and released after a minute without listening.
+
+## Ask Kundriva
+
+An optional trial, off by default. The model never calculates and decides as little as possible:
+
+1. `lib/ask.ts` gives a fixed reply to questions about death, illness, money and the like, without the model.
+2. The model picks one of eleven topics. A grammar allows nothing else.
+3. `lib/ask.ts` reads names, days, signs and times with plain code. In tests the model missed names and took "next Monday" for tomorrow, so it is not asked for them. An unknown name or another date gets a question back, never a guess.
+4. The facts come from the same calculations as the screens. Conclusions, such as the weak points of a match or whether a time is inside Rahu Kaal, are part of the facts.
+5. The model words the facts. `isFaithful` hides the wording if it holds a number, sign, planet or star that the facts do not. It cannot notice a wrong meaning, so the facts are always shown.
+
+`src/main/ai/host.ts` runs `node-llama-cpp` (MIT) on the processor in an Electron utility process, so a fault cannot close the app. Building and downloading are turned off in it, but the operating system does not stop that process from using the network. `process.ts` starts it with the first question and closes it after five idle minutes, a two-minute time limit or when the feature is turned off.
+
+`assistant.ts` accepts only the file described in `src/shared/ai.ts`, by size and SHA-256, and refuses it when its size or date changes later. The renderer never learns the path, which is kept outside the settings and exports, though a backup contains it. Questions are not stored or logged.
+
+To run the test with the real model, set `KUNDRIVA_AI_MODEL` to the file and run `npx playwright test ask`. `scripts/smoke-packaged.mjs` uses the same variable. Hindi and Telugu are not offered yet: a native speaker has to review the answers first.
 
 ## Database
 

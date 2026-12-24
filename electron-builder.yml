@@ -12,7 +12,13 @@ files:
   - '!node_modules/better-sqlite3/prebuilds/!(${platform}-${arch}.node)'
   - '!node_modules/node-addon-api'
   - '!node_modules/astronomy-engine/**/*.min.js'
-asarUnpack: ['**/*.node']
+  # The model runs on the processor, so the graphics builds are left out, and so are the sources and tools for compiling.
+  - '!node_modules/@node-llama-cpp/*-{cuda,cuda-ext,vulkan,arm64,armv7l,riscv64,arm64-metal}/**'
+  - '!node_modules/node-llama-cpp/llama/gitRelease.bundle'
+  - '!node_modules/node-llama-cpp/llama/{addon,cmake,patches,profiles,toolchains,xpack}/**'
+  - '!node_modules/node-llama-cpp/templates/**'
+  - '!node_modules/@reflink/**'
+asarUnpack: ['**/*.node', 'node_modules/@node-llama-cpp/**']
 # better-sqlite3 ships ABI-stable binaries for every platform, so nothing is compiled.
 npmRebuild: false
 publish: null

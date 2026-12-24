@@ -48,6 +48,20 @@ For hands-free use, choose **Always** under Settings, Assistant, Voice commands.
 
 Speech is understood on your computer. Sound is never saved or sent. Commands cannot save, export or delete anything. Kundriva understands many ways of asking about the topics above, but it is not a general assistant and does not answer other questions. The model knows English words only, so Sanskrit words and many names are matched by sound, and some names are not recognised. If the microphone is blocked on Windows, allow desktop apps under Settings, *Privacy & security*, *Microphone*.
 
+## Ask Kundriva (trial)
+
+You can type questions in English, such as "Is tomorrow good for starting work?" or "Are Asha and Ravi a good match?". An AI model on your computer reads the question and puts the answer into words. The results themselves always come from Kundriva's own calculations and are shown above the answer. **The model can word something wrongly, so go by the calculated facts.**
+
+It is off at first. To use it:
+
+1. With your browser, download `gemma-4-E2B-it-Q4_K_M.gguf` (3.1 GB) from `huggingface.co/unsloth/gemma-4-E2B-it-GGUF`. Keep it in a folder where it can stay.
+2. Under Settings, Ask Kundriva, choose **Choose model file** and pick it. Kundriva checks that it is exactly the tested file, which can take some seconds. Other models are not accepted.
+3. Set **Typed questions** to On. A button with a question mark appears in the app bar.
+
+It answers about good times, tithi, nakshatra, Sun and Moon times, the rashifal, Dasha, birth charts and Kundali matching, for today and tomorrow and for your default place. Use a person's name as it is saved, or "my" for the selected person. It does not predict death, illness, court cases, lotteries or investments.
+
+The model needs about 3 GB of free memory while in use, and it is closed after five minutes without a question. Questions and answers are not saved and never leave your computer. They disappear when you leave the screen. With speech on, answers are read aloud.
+
 ## Window, menu and app bar
 
 Kundriva opens filling the screen and draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.

@@ -15,6 +15,7 @@ const GLYPHS: Record<Route, ReactNode> = {
   profiles: <><path d="M2 7V2h5M17 2h5v5M22 17v5h-5M7 22H2v-5" style={dim} /><circle cx="12" cy="9" r="3.5" /><path d="M5.5 19c.6-3.5 3-5 6.5-5s5.9 1.5 6.5 5" /></>,
   reports: <><path d="M4.5 2h10.5l4.5 4.5V22h-15z" /><path d="M15 2v4.5h4.5" style={dim} /><path d="M8.5 18v-3M12 18v-7M15.5 18v-5" strokeWidth="2" /></>,
   settings: <><path d="M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z" /><circle cx="12" cy="12" r="3.5" /><path d="M12 1.5v7M3 17.3l6-3.5M21 17.3l-6-3.5" style={dim} /></>,
+  ask: <><path d="M3 4h18v13h-9l-5 4.500V17H3z" /><path d="M9.500 8.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .700-1 1.400M12 14.300v.200" style={dim} /></>,
 }
 
 export const Glyph = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" aria-hidden className="orbit-icon" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">{children}</svg>
