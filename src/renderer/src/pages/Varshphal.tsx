@@ -47,7 +47,7 @@ function Tajika({ p, age }: { p: Profile; age: number }) {
   const plain = q.data ? `This chart is for the year that begins after ${q.data.year.age} completed ${q.data.year.age === 1 ? 'year' : 'years'} of age. The rising sign for that year is ${sign(Math.floor(q.data.year.chart.ascendant / 30) % 12)}.` : null
   useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
-  if (!q.data) return <Loading />
+  if (!q.data) return <Loading screen />
   const y = q.data.year
   const k = buildKundali(y.chart)
   return (
@@ -67,5 +67,5 @@ function LkYear({ p, year }: { p: Profile; year: number }) {
   const rules = useApp((s) => s.settings.lalKitabRuleSet)
   const q = useQuery(`${p.id}${p.updatedAt}${year}${rules}`, () => call('lalkitab:varshphal', { profileId: p.id, runningYear: year }))
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
-  return q.data ? <LalKitabView analysis={q.data.analysis} placements={q.data.placements} caption={`Lal Kitab annual chart, running year ${year}`} /> : <Loading />
+  return q.data ? <LalKitabView analysis={q.data.analysis} placements={q.data.placements} caption={`Lal Kitab annual chart, running year ${year}`} /> : <Loading screen />
 }

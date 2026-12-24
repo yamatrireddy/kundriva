@@ -46,7 +46,7 @@ export default function Rashifal() {
         <div className="w-44"><DatePicker aria-label="Date" value={date} complete onChange={setDate} /></div>
         <Button aria-label="Next day" onClick={() => setDate(addDays(date, 1))}><ChevronRight size={16} aria-hidden /></Button>
       </PageHeader>
-      {q.error ? <ErrorNote text={q.error} retry={q.reload} /> : !r || !q.data ? <Loading /> : (
+      {q.error ? <ErrorNote text={q.error} retry={q.reload} /> : !r || !q.data ? <Loading screen /> : (
         <>
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <RashiView sign={sign} />

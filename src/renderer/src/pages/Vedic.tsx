@@ -32,7 +32,7 @@ export default function Vedic() {
 function Load({ profileId, stamp }: { profileId: string; stamp: string }) {
   const q = useQuery(profileId + stamp, () => call('kundali:get', { profileId }))
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
-  return q.data ? <Kundali d={q.data} /> : <Loading />
+  return q.data ? <Kundali d={q.data} /> : <Loading screen />
 }
 
 function Kundali({ d }: { d: Outputs['kundali:get'] }) {

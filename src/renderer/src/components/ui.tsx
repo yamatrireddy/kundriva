@@ -74,7 +74,10 @@ export const Badge = ({ tone = 'plain', children }: { tone?: 'plain' | 'good' | 
   <span className={cx('inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap', { plain: 'border border-line text-muted', good: 'bg-good-soft text-good', warn: 'bg-warn-soft text-warn' }[tone])}>{children}</span>
 )
 
-export const Loading = ({ label = 'Calculating' }: { label?: string }) => <p role="status" className="flex items-center justify-center gap-3 py-10 text-muted"><span aria-hidden className="scan size-5 rounded-full border-2 border-line border-t-accent" />{label}…</p>
+/** The bar of the loading screen, small. Its cells fill again and again, as the end is not known. `screen` puts it in the middle of the page area, otherwise it is in the middle of its panel. */
+export const Loading = ({ label = 'Calculating', screen }: { label?: string; screen?: boolean }) => (
+  <div role="status" className={cx('loader', screen && 'loader-screen')}><p className="pl-[0.2em] font-display text-sm tracking-[0.2em] text-accent uppercase">{label}…</p><div aria-hidden className="load-bar"><span className="load-fill" /></div></div>
+)
 export const ErrorNote = ({ text, retry }: { text: string; retry?: () => void }) => (
   <div role="alert" className="rounded-lg border border-danger bg-danger-soft p-4"><p>{text}</p>{retry && <Button className="mt-3" onClick={retry}>Try again</Button>}</div>
 )

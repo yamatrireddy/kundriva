@@ -57,7 +57,7 @@ function Day({ date, place }: { date: string; place: Place }) {
   useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} />
   const p = q.data
-  if (!p) return <Loading />
+  if (!p) return <Loading screen />
   const t = (ms: number | null) => (ms === null ? 'None before next sunrise' : `${formatTime(ms, p.timezone)}${formatDate(ms, p.timezone) === p.date ? '' : ` (${formatDate(ms, p.timezone).slice(5)})`}`)
   const span = (x: { start: number; end: number }) => `${t(x.start)} to ${t(x.end)}`
   const Limb = ({ title, list }: { title: string; list: Segment[] }) => (
@@ -83,7 +83,7 @@ function Month({ date, place, open }: { date: string; place: Place; open: (d: st
   const [year, month] = date.split('-').map(Number) as [number, number]
   const q = useQuery(`${year}-${month}${JSON.stringify([place, settings])}`, () => call('panchang:month', { year, month, place }))
   if (q.error) return <ErrorNote text={q.error} />
-  if (!q.data) return <Loading />
+  if (!q.data) return <Loading screen />
   const offset = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
   return (
     <>

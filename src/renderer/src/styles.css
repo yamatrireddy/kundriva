@@ -193,6 +193,13 @@
   .load-fill { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 6px 0; corner-shape: bevel; mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); }
   .load-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), var(--accent) calc(100% - 24px), var(--hot) calc(100% - 24px)); width: var(--p); transition: width 0.3s ease-out; }
   .load-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent), transparent) 0 0 / 30% 100% no-repeat; animation: scan-bar 1.6s linear infinite; }
+  /* The same bar inside the app, while a screen opens or a panel calculates. */
+  .loader { @apply grid place-content-center justify-items-center gap-3 py-10 text-center; animation: screen-in 0.28s ease-out; }
+  .loader-screen { position: absolute; z-index: 1; inset: 56px 0 var(--orbit); padding: 0; pointer-events: none; }
+  /* In a low window the middle is taken by the tabs and fields of the page, so the bar goes below them. */
+  @media (height < 960px) { .screen-in:has(.hud-tab) .loader-screen { position: static; padding: clamp(0rem, 100vh - 620px, 3rem) 0; } }
+  .loader .load-bar { width: 13rem; max-width: 100%; height: 14px; padding: 3px; }
+  .loader .load-fill::before { width: 100%; animation: load-fill 1.4s ease-in-out infinite; }
   /* Loading screen: a graha is dark until its part of the app is ready, then draws its orbit and starts to circle. */
   .graha { fill: none; }
   .graha-path { stroke: var(--accent); opacity: 0.22; stroke-dasharray: 2 6; }
@@ -236,10 +243,10 @@
   .hud-select option:disabled { color: var(--muted); }
   .hud-select option::checkmark { content: ''; order: 1; margin-left: auto; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
   kbd { @apply border border-line px-1.5 py-0.5 font-display text-xs text-ink; }
-  .scan { animation: spin 1.4s linear infinite; }
 }
 @property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
 @keyframes scan-bar { from { background-position: -45% 0; } to { background-position: 145% 0; } }
+@keyframes load-fill { from { width: 0; } 80%, to { width: 100%; } }
 @keyframes screen-in { from { opacity: 0; } }
 @keyframes deploy { from { opacity: 0; transform: translateX(calc(var(--in, 1) * -36px)) scale(0.6); } }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 14vh) scale(1.25); } }

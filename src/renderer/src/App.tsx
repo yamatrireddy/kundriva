@@ -127,7 +127,7 @@ export function App() {
       <AppBar screens={NAV} />
       <OrbitMenu compact={compact} />
       <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-6xl px-3 pt-6">
-        <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading label="Opening" />}><div className="screen-in"><Page /></div></Suspense></Boundary>
+        <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading screen label="Opening" />}><div className="screen-in"><Page /></div></Suspense></Boundary>
       </div></main>
       <StatusBar />
       <Caption />

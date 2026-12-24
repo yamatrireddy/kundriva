@@ -26,7 +26,7 @@ function Load({ profileId, tz, stamp }: { profileId: string; tz: string; stamp: 
   const plain = q.data ? periodLine(activeDasha(q.data.dashas, Date.now(), 2), tz) : null
   useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
-  if (!q.data) return <Loading />
+  if (!q.data) return <Loading screen />
   const now = activeDasha(q.data.dashas, Date.now(), 4)
   return (
     <div className="space-y-5">

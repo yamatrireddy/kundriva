@@ -25,7 +25,7 @@ function Load({ profileId, stamp }: { profileId: string; stamp: string }) {
   const plain = debts ? `Lal Kitab reads the chart by houses and suggests small remedies. ${debts.length ? `This chart shows ${debts.length === 1 ? 'one planetary debt, or rin' : `${debts.length} planetary debts, or rin`}: ${debts.map((d) => d.name).join(', ')}.` : 'This chart shows no planetary debt, or rin.'}` : null
   useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
-  if (!q.data) return <Loading />
+  if (!q.data) return <Loading screen />
   return (
     <>
       <Plain text={plain} className="mb-5" />
