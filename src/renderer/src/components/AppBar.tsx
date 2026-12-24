@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { Moon, PanelLeft, Plus, Sun, WifiOff } from 'lucide-react'
-import { useApp, type Route } from '../lib/store'
+import { CircleHelp, FileText, LogOut, Moon, Plus, Settings2, SlidersHorizontal, Sun, Users } from 'lucide-react'
+import { call } from '../lib/api'
+import { useListen } from '../lib/listen'
+import { SCREEN_NAMES, useApp, type Route } from '../lib/store'
+import { hush, refreshVoices } from '../lib/voice'
 import { Combobox } from './Combobox'
+import { VoiceIcon } from './HudIcons'
+import { MenuButton } from './Popover'
 
-const icon = 'inline-flex size-9 items-center justify-center rounded-md hover:bg-white/10'
+const icon = 'hud-key'
 
-/** Brand, quick search over people and screens, and actions available everywhere. */
+/** Where you are, quick search over people and screens, and actions available everywhere. Separate controls over the scene, with no bar behind them. */
 export function AppBar({ screens }: { screens: { id: Route; label: string }[] }) {
-  const { profiles, settings, saveSettings, go } = useApp()
+  const { route, profiles, settings, saveSettings, go, attempt } = useApp()
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -23,19 +28,27 @@ export function AppBar({ screens }: { screens: { id: Route; label: string }[] })
     ...screens.filter((s) => s.label.toLowerCase().includes(q)).map((s) => ({ key: s.id, label: s.label, detail: 'Screen', open: () => go(s.id) })),
   ]
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
-  const menu = settings.navCollapsed ? 'Expand menu' : 'Collapse menu'
+  const voice = settings.voice ? 'Mute voice' : 'Unmute voice'
   return (
-    <header className="col-span-2 flex h-14 items-center gap-3 border-b border-white/10 bg-rail px-3 text-rail-ink">
-      <button type="button" className={icon} aria-label={menu} title={menu} aria-expanded={!settings.navCollapsed} onClick={() => void saveSettings({ navCollapsed: !settings.navCollapsed })}><PanelLeft size={18} aria-hidden /></button>
-      <p className="font-display text-2xl text-rail-active">Kundriva</p>
-      <div className="mx-auto w-full max-w-md text-sm">
+    <header className="grid h-14 shrink-0 grid-cols-[1fr_minmax(0,28rem)_1fr] items-center gap-4 px-4">
+      <p className="flex items-center gap-2.5 font-display text-sm whitespace-nowrap tracking-[0.12em] text-accent uppercase"><span aria-hidden className="h-4 w-[3px] bg-hot" />{SCREEN_NAMES[route]}<span aria-hidden className="hud-ticks hidden max-w-24 lg:block" /></p>
+      <div className="search-slot text-sm">
         <Combobox inputRef={input} aria-label="Search people and screens" placeholder="Search people and screens (Ctrl+K)" text={text} onText={setText} options={hits}
-          onPick={(i) => { setText(''); input.current?.blur(); hits[i]!.open() }} onCancel={() => setText('')} empty={q ? 'No person or screen matches.' : null}
-          className="border-white/20! bg-white/10! text-rail-ink! placeholder:text-rail-ink/80!" />
+          onPick={(i) => { setText(''); input.current?.blur(); hits[i]!.open() }} onCancel={() => setText('')} empty={q ? 'No person or screen matches.' : null} />
       </div>
-      <p className="hidden items-center gap-1.5 text-xs whitespace-nowrap lg:flex" title="Your data stays on this computer."><WifiOff size={14} aria-hidden />Works offline</p>
+      <div className="flex items-center justify-end gap-2">
+      <button type="button" className={icon} aria-label={voice} title={voice} onClick={() => { hush(); refreshVoices(); void saveSettings({ voice: !settings.voice }) }}><VoiceIcon on={settings.voice} /></button>
       <button type="button" className={icon} aria-label={dark ? 'Use light theme' : 'Use dark theme'} title={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => void saveSettings({ theme: dark ? 'light' : 'dark' })}>{dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}</button>
-      <button type="button" onClick={() => go('generate')} className="inline-flex items-center gap-1.5 rounded-md bg-rail-active px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap text-[#2b1a35] hover:opacity-90"><Plus size={16} aria-hidden />New Kundali</button>
+      <button type="button" onClick={() => go('generate')} className="inline-flex items-center gap-1.5 glow-box bevel bg-accent px-3.5 py-1.5 font-display text-[15px] font-medium tracking-[0.03em] whitespace-nowrap text-accent-ink hover:brightness-110"><Plus size={16} aria-hidden />New Kundali</button>
+      <MenuButton label="System menu" className={icon} entries={[
+        { label: SCREEN_NAMES.profiles, icon: <Users size={15} />, onSelect: () => go('profiles') }, { label: SCREEN_NAMES.reports, icon: <FileText size={15} />, onSelect: () => go('reports') }, { label: SCREEN_NAMES.settings, icon: <Settings2 size={15} />, onSelect: () => go('settings') },
+        'divider', { heading: 'Theme' },
+        ...([['dark', 'Deep space'], ['light', 'Light'], ['system', 'Match the system']] as const).map(([theme, label]) => ({ label, checked: settings.theme === theme, onSelect: () => void saveSettings({ theme }) })),
+        'divider',
+        { label: 'What you can say', icon: <CircleHelp size={15} />, onSelect: () => useListen.setState({ help: true }) },
+        { label: 'Exit Kundriva', icon: <LogOut size={15} />, detail: 'Alt+F4', danger: true, onSelect: () => void attempt(() => call('window:control', { action: 'close' })) },
+      ]}><SlidersHorizontal size={18} aria-hidden /></MenuButton>
+      </div>
     </header>
   )
 }

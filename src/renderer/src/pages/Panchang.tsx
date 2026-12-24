@@ -3,11 +3,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { addDays, formatDate, formatTime } from '@engine/astro/time'
 import type { Segment } from '@engine/panchang'
 import { placeSchema, type Place } from '@shared/contracts'
+import { DatePicker } from '../components/DatePicker'
+import { Plain } from '../components/Plain'
 import { PlaceFields } from '../components/PlaceFields'
-import { Button, Dialog, ErrorNote, Input, Loading, PageHeader, Panel, Tabs } from '../components/ui'
+import { Button, Dialog, ErrorNote, Loading, PageHeader, Panel, Tabs } from '../components/ui'
 import { call } from '../lib/api'
 import { todayIn } from '../lib/format'
 import { useApp } from '../lib/store'
+import { dayLine } from '../lib/plain'
+import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 
 export default function Panchang() {
@@ -26,7 +30,7 @@ export default function Panchang() {
     <>
       <PageHeader title="Panchang" lead={`${place.placeName} (${place.timezone})`}>
         <Button aria-label={`Previous ${tab}`} onClick={() => move(-1)}><ChevronLeft size={16} aria-hidden /></Button>
-        <div className="w-40"><Input type="date" aria-label="Date" value={date} min="1800-01-01" max="2100-12-31" onChange={(e) => e.target.value && setDate(e.target.value)} /></div>
+        <div className="w-44"><DatePicker aria-label="Date" value={date} complete onChange={setDate} /></div>
         <Button aria-label={`Next ${tab}`} onClick={() => move(1)}><ChevronRight size={16} aria-hidden /></Button>
         <Button onClick={() => setDraft(place)}>Change place</Button>
       </PageHeader>
@@ -45,6 +49,8 @@ export default function Panchang() {
 function Day({ date, place }: { date: string; place: Place }) {
   const settings = useApp((s) => s.settings)
   const q = useQuery(date + JSON.stringify([place, settings]), () => call('panchang:day', { date, place }))
+  const plain = q.data ? dayLine(q.data, date === todayIn(place.timezone) ? Date.now() : null) : null
+  useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} />
   const p = q.data
   if (!p) return <Loading />
@@ -58,6 +64,7 @@ function Day({ date, place }: { date: string; place: Place }) {
   )
   return (
     <div className="grid gap-5 lg:grid-cols-2">
+      <Plain text={plain} className="lg:col-span-2" />
       <Limb title="Tithi" list={p.tithi} /><Limb title="Nakshatra" list={p.nakshatra} /><Limb title="Yoga" list={p.yoga} /><Limb title="Karana" list={p.karana} />
       <Facts title="Sun and Moon" rows={[['Sunrise', t(p.sunrise)], ['Sunset', t(p.sunset)], ['Moonrise', t(p.moonrise)], ['Moonset', t(p.moonset)], ['Sun in', p.sunSign], ['Moon in', p.moonSign]]} />
       <Facts title="Calendar" rows={[['Vara', `${p.vara.name} (${p.vara.english})`], ['Month', p.month.name], ['Paksha', p.paksha], ['Vikram Samvat', String(p.vikram)], ['Shaka Samvat', String(p.shaka)], ['Samvatsara (southern)', p.samvatsara], ['Ritu', p.ritu], ['Ayana', p.ayana]]} />
@@ -81,7 +88,7 @@ function Month({ date, place, open }: { date: string; place: Place; open: (d: st
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <div key={d} className="px-2 py-1 text-muted">{d}</div>)}
         {Array.from({ length: offset }, (_, i) => <div key={`e${i}`} />)}
         {q.data.map((d) => (
-          <button key={d.date} type="button" onClick={() => open(d.date)} className={`flex min-h-24 flex-col items-start justify-start rounded-md border p-2 text-left hover:border-gold ${d.tithiIndex === 14 || d.tithiIndex === 29 ? 'border-gold bg-warn-soft' : 'border-line bg-panel'} ${d.date === todayIn(place.timezone) ? 'ring-2 ring-accent' : ''}`}>
+          <button key={d.date} type="button" onClick={() => open(d.date)} className={`flex min-h-24 flex-col items-start justify-start rounded-md border p-2 text-left hover:border-accent ${d.tithiIndex === 14 || d.tithiIndex === 29 ? 'border-gold bg-warn-soft' : 'border-line bg-panel/85'} ${d.date === todayIn(place.timezone) ? 'ring-2 ring-accent' : ''}`}>
             <span className="font-display text-lg">{Number(d.date.slice(8))}</span>
             <span className="block leading-tight font-medium">{d.tithi ?? 'No sunrise'}</span><span className="block leading-tight text-muted">{d.nakshatra}</span>
           </button>

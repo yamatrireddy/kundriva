@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AYANAMSA_IDS, ayanamsaLabel } from '@engine/astro/ayanamsa'
 import { PROVIDER_IDS, PROVIDERS } from '@engine/astro/sidereal'
 import { REGIONAL_PRESETS } from '@engine/config'
@@ -8,6 +8,7 @@ import { Badge, Button, ConfirmDialog, Dialog, Field, Input, PageHeader, Panel, 
 import { ApiError, call } from '../lib/api'
 import { bytes, when } from '../lib/format'
 import { useApp } from '../lib/store'
+import { chooseVoice, isIndian, refreshVoices, say, useVoice } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 
 type Prompt = 'backup' | 'restore' | 'delete' | null
@@ -23,6 +24,9 @@ export default function Settings() {
   const pick = <K extends keyof S>(label: string, key: K, options: [S[K], string][], hint?: string) => (
     <Field label={label} hint={hint}>{(p) => <Select {...p} value={String(s[key])} onChange={(e) => void saveSettings({ [key]: options.find(([v]) => String(v) === e.target.value)![0] })}>{options.map(([v, l]) => <option key={String(v)} value={String(v)}>{l}</option>)}</Select>}</Field>
   )
+  const voices = useVoice((v) => v.voices)
+  useEffect(refreshVoices, [])
+  const autoVoice = chooseVoice(voices, '')
   const preset = Object.entries(REGIONAL_PRESETS).find(([, r]) => r.monthSystem === s.monthSystem && r.yearStart === s.yearStart)?.[0] ?? 'custom'
   const saved = (r: { path: string | null } | undefined, what: string) => { if (r?.path) notify(`${what} saved to ${r.path}`) }
   const parsedPlace = placeSchema.safeParse(place)
@@ -31,7 +35,19 @@ export default function Settings() {
     <>
       <PageHeader title="Settings" lead="Changes to calculation options apply to every chart the next time it opens." />
       <div className="space-y-5">
-        <Panel title="Appearance"><div className="grid gap-4 sm:grid-cols-2">{pick('Theme', 'theme', [['system', 'Match the system'], ['light', 'Light'], ['dark', 'Dark']])}{pick('Chart style', 'chartStyle', [['north', 'North Indian'], ['south', 'South Indian']], 'Lal Kitab always uses the North Indian form.')}</div></Panel>
+        <Panel title="Appearance"><div className="grid gap-4 sm:grid-cols-2">{pick('Theme', 'theme', [['system', 'Match the system'], ['light', 'Light'], ['dark', 'Dark, deep space']])}{pick('Chart style', 'chartStyle', [['north', 'North Indian'], ['south', 'South Indian']], 'Lal Kitab always uses the North Indian form.')}</div></Panel>
+        <Panel title="Assistant" actions={<Button disabled={!s.voice} onClick={() => say('Kundriva is ready.', 'screen')}>Test voice</Button>}><div className="grid gap-4 sm:grid-cols-2">
+          {pick('Speech', 'voice', [[true, 'On, with captions'], [false, 'Off']])}
+          {pick('Voice', 'voiceName', [['', autoVoice ? `Automatic (${autoVoice.name})` : 'Automatic'], ...voices.map((v): [string, string] => [v.name, v.name])], voices.length ? 'Voices come from this computer and work offline. Add more in your system’s speech settings.' : 'No voice is installed, so only captions appear. Add one in your system’s speech settings.')}
+          {pick('Speaking speed', 'voiceRate', [[0.9, 'Slower'], [1, 'Normal'], [1.15, 'Faster']])}
+          {pick('Voice commands', 'listen', [['button', 'When I press the core or Ctrl+J'], ['wake', 'Always, after “Jarvis” or “Computer”'], ['off', 'Off']], 'Understood on this computer. Sound is never saved or sent. “Always” keeps the microphone on while Kundriva is open.')}
+          {pick('Interface sounds', 'sounds', [[true, 'On'], [false, 'Off']])}
+          {pick('Start-up screen', 'startScreen', [[true, 'Show'], [false, 'Skip']])}
+        </div>
+        {!voices.some(isIndian) && (
+          <div className="plain mt-5"><div><h3 className="hud-title mb-1">Add an Indian voice</h3>
+            <p className="text-sm">Kundriva prefers Microsoft Ravi or Heera, the English (India) voices, but neither is installed. In Windows, open Settings, Time &amp; language, Speech. Under Manage voices choose Add voices, then English (India). When it has finished, restart Kundriva: the voice is used by itself while Voice is set to Automatic.</p></div></div>
+        )}</Panel>
         <Panel title="Calculation"><div className="grid gap-4 sm:grid-cols-2">
           {pick('Ayanamsa', 'ayanamsa', AYANAMSA_IDS.map((i) => [i, ayanamsaLabel(i)]))}
           {pick('Rahu and Ketu', 'nodeType', [['mean', 'Mean node'], ['true', 'True node']])}
@@ -68,7 +84,7 @@ export default function Settings() {
             <Button onClick={() => void attempt(async () => { const r = await call('app:integrity'); notify(r.problems.length ? `Problems found: ${r.problems.join('; ')}. Restore a recent backup.` : 'The database is healthy.', r.problems.length ? 'error' : 'info') })}>Check database</Button>
             <Button variant="danger" onClick={() => setPrompt('delete')}>Delete all data</Button>
           </div>
-          {info.data && <dl className="mt-4 space-y-1 text-sm"><div><dt className="inline text-muted">Stored at </dt><dd className="inline break-all">{info.data.databasePath}</dd></div><div><dt className="inline text-muted">Database size </dt><dd className="inline">{bytes(info.data.databaseSize)}</dd></div><div><dt className="inline text-muted">Encryption </dt><dd className="inline">The database is not encrypted. Manual backups can be, with a passphrase.</dd></div><div><dt className="inline text-muted">Version </dt><dd className="inline">{info.data.version}, calculation engine {info.data.engineVersion}</dd></div><div><dt className="inline text-muted">Place data </dt><dd className="inline">GeoNames (geonames.org), adapted, licensed under CC BY 4.0</dd></div></dl>}
+          {info.data && <dl className="mt-4 space-y-1 text-sm"><div><dt className="inline text-muted">Stored at </dt><dd className="inline break-all">{info.data.databasePath}</dd></div><div><dt className="inline text-muted">Database size </dt><dd className="inline">{bytes(info.data.databaseSize)}</dd></div><div><dt className="inline text-muted">Encryption </dt><dd className="inline">The database is not encrypted. Manual backups can be, with a passphrase.</dd></div><div><dt className="inline text-muted">Version </dt><dd className="inline">{info.data.version}, calculation engine {info.data.engineVersion}</dd></div><div><dt className="inline text-muted">Place data </dt><dd className="inline">GeoNames (geonames.org), adapted, licensed under CC BY 4.0</dd></div><div><dt className="inline text-muted">Speech recognition </dt><dd className="inline">Vosk and its small Indian English model by Alpha Cephei, vosk-browser, Apache License 2.0</dd></div></dl>}
         </Panel>
 
         <Panel title="Calculation history" actions={!!history.data?.length && <Button variant="quiet" onClick={() => void attempt(async () => { await call('history:clear'); history.reload() })}>Clear</Button>}>

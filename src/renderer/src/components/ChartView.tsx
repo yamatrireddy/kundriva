@@ -6,8 +6,8 @@ export function ChartView({ style, ascSign, items, caption }: { style: ChartStyl
   const spoken = items.map((i) => `${GRAHA_NAMES[i.graha]} in house ${i.house}`).join(', ')
   return (
     <figure className="w-full max-w-md">
-      <svg viewBox="-2 -2 404 404" role="img" aria-label={`${caption}. ${spoken}`} className="w-full">
-        <g className="stroke-gold" strokeWidth="1.5">{d.lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
+      <svg viewBox="-2 -2 404 404" role="img" aria-label={`${caption}. ${spoken}`} className="chart-glass w-full">
+        <g className="stroke-accent" strokeWidth="1.5">{d.lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
         <g textAnchor="middle" dominantBaseline="central">
           {d.labels.map((l, i) => (
             <text key={i} x={l.x} y={l.y} fontSize={l.kind === 'planet' ? 17 : 12} fontWeight={l.kind === 'planet' ? 600 : 400} className={l.kind === 'planet' ? 'fill-ink' : 'fill-gold'}>

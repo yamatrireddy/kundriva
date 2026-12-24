@@ -2,8 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type UseFormReturn } from 'react-hook-form'
 import { profileInputSchema, type ProfileInput } from '@shared/contracts'
 import { isValidTimezone, localToUtc } from '@engine/astro/time'
+import { DatePicker, TimePicker } from './DatePicker'
 import { PlaceFields } from './PlaceFields'
-import { Field, Input } from './ui'
+import { Field } from './ui'
 
 export const useBirthForm = (defaultValues: ProfileInput) => useForm<ProfileInput>({ resolver: zodResolver(profileInputSchema), defaultValues })
 
@@ -12,11 +13,12 @@ export function BirthFields({ form }: { form: UseFormReturn<ProfileInput> }) {
   const { register, watch, setValue, formState: { errors, isSubmitted } } = form
   const v = watch()
   const status = /^\d{4}-\d\d-\d\d$/.test(v.birthDate) && /^\d\d:\d\d/.test(v.birthTime) && isValidTimezone(v.timezone) ? localToUtc(v.birthDate, v.birthTime, v.timezone).status : 'ok'
+  const set = (k: 'birthDate' | 'birthTime') => (s: string) => setValue(k, s, { shouldValidate: isSubmitted, shouldDirty: true })
   return (
     <>
       <div className="mb-4 grid gap-4 sm:grid-cols-2">
-        <Field label="Date of birth" error={errors.birthDate?.message}>{(p) => <Input {...p} type="date" min="1800-01-01" max="2100-12-31" {...register('birthDate')} />}</Field>
-        <Field label="Time of birth" error={errors.birthTime?.message} hint="Local clock time at the birthplace">{(p) => <Input {...p} type="time" step="1" {...register('birthTime')} />}</Field>
+        <Field label="Date of birth" error={errors.birthDate?.message} hint="Year-month-day, or use the calendar">{(p) => <DatePicker {...p} value={v.birthDate} onChange={set('birthDate')} inputRef={register('birthDate').ref} />}</Field>
+        <Field label="Time of birth" error={errors.birthTime?.message} hint="Local clock time at the birthplace, such as 18:45 or 6:45 pm">{(p) => <TimePicker {...p} value={v.birthTime} onChange={set('birthTime')} inputRef={register('birthTime').ref} />}</Field>
       </div>
       {status !== 'ok' && (
         <p role="status" className="mb-4 rounded-md bg-warn-soft p-3 text-sm text-warn">

@@ -2,3 +2,6 @@
 *.ico binary
 *.png binary
 *.br binary
+*.gz binary
+*.wav binary
+src/renderer/public/speech/engine.js -diff linguist-vendored

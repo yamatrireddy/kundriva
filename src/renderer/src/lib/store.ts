@@ -3,6 +3,12 @@ import { DEFAULT_SETTINGS, type Profile, type Settings } from '@shared/contracts
 import { call } from './api'
 
 export type Route = 'dashboard' | 'generate' | 'matching' | 'lalkitab' | 'vedic' | 'panchang' | 'dasha' | 'varshphal' | 'profiles' | 'reports' | 'settings'
+export const SCREEN_NAMES: Record<Route, string> = {
+  dashboard: 'Dashboard', generate: 'Generate Kundali', matching: 'Kundali Matching', lalkitab: 'Lal Kitab', vedic: 'Vedic Astrology', panchang: 'Panchang',
+  dasha: 'Dasha', varshphal: 'Varshphal', profiles: 'Saved Profiles', reports: 'Reports', settings: 'Settings',
+}
+/** The main menu, in order from left to right. */
+export const SCREEN_MENU: Route[] = ['dashboard', 'generate', 'vedic', 'lalkitab', 'matching', 'panchang', 'dasha', 'varshphal', 'profiles', 'reports', 'settings']
 interface Toast { id: number; text: string; tone: 'info' | 'error' }
 interface State {
   route: Route

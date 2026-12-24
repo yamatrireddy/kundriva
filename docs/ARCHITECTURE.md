@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-React renderer (sandboxed)  ->  preload: 39 fixed functions  ->  ipc.ts: sender check + Zod
+React renderer (sandboxed)  ->  preload: 42 fixed functions  ->  ipc.ts: sender check + Zod
                                                                        |
                                          handlers.ts  ->  repository.ts  ->  SQLite
                                               |
@@ -13,11 +13,20 @@ There is no server. `packages/engine` imports only `astronomy-engine` and `zod`,
 ## Security
 
 - `contextIsolation`, `sandbox` and no `nodeIntegration`. The renderer never sees SQLite, file paths it could open, or `ipcRenderer`.
+- The window has no system frame or menu. The page draws the title bar, and its buttons use two fixed IPC operations: `window:state` and `window:control` (minimize, maximize or restore, close).
 - Every IPC call must come from the main frame of the app window and pass a strict schema. Unexpected errors are logged locally and shown as a generic message.
 - The interface is served from `app://kundriva` with a Content Security Policy. The session cancels every request to a network address and denies all permissions, navigation, pop-ups and downloads.
 - PDFs are printed in a hidden window with JavaScript disabled and a throwaway in-memory session. All text in reports is escaped.
 - Packaged builds load only from the integrity-checked archive and ignore Node.js environment options.
 - Files chosen for restore must match the expected schema exactly, so a crafted database cannot add triggers or views.
+- Speech uses the browser speech API with `localService` voices only (`lib/voice.ts`), because spoken lines contain names and chart details.
+
+- The microphone is refused unless voice commands are on, and only the app's own main frame can ask. The camera is always refused.
+- The speech engine is a worker with its own policy: it may compile its bundled WebAssembly but cannot run text as code or reach the network. `scripts/build-speech.mjs` removes the package's dynamic code and its browser-storage copy of the model.
+
+## Voice commands
+
+`lib/listen.ts` runs the microphone and the engine, and `lib/commands.ts` holds the phrases. The engine gets a closed phrase list, so other talk comes back as unknown. Vosk's small models know no Sanskrit, so each term lists English sound-alikes, found by decoding synthesised speech. Names are matched the same way at run time. `interpret` takes polite words and `today`, `tomorrow` or `of <name>` off a sentence until a known phrase is left. `lib/answers.ts` answers questions from the same calculations as the screens, and `lib/plain.ts` words them. The model is loaded on first use and released after a minute without listening.
 
 ## Database
 

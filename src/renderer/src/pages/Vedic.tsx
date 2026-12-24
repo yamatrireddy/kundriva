@@ -8,10 +8,13 @@ import type { Finding } from '@engine/vedic/analysis'
 import { BHAVA } from '@engine/vedic/tables'
 import { vargaSign, VARGAS, type VargaNumber } from '@engine/vedic/vargas'
 import { ChartView } from '../components/ChartView'
+import { Plain } from '../components/Plain'
 import { ProfileGate, ReportButton } from '../components/ProfileGate'
 import { Badge, Button, ErrorNote, Field, Loading, Panel, Select, Table, Tabs } from '../components/ui'
 import { call, type Outputs } from '../lib/api'
 import { useApp } from '../lib/store'
+import { birthLine } from '../lib/plain'
+import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 
 type Tab = 'chart' | 'planets' | 'vargas' | 'analysis' | 'transits'
@@ -37,12 +40,16 @@ function Kundali({ d }: { d: Outputs['kundali:get'] }) {
   const [varga, setVarga] = useState<VargaNumber>(9)
   const k = useMemo(() => buildKundali(d.raw), [d.raw])
   const tz = d.profile.timezone
+  const moon = k.planets[1]!
+  const plain = birthLine({ ascendantSign: k.ascendantSign, moonSign: moon.sign, star: moon.nakshatra })
+  useAnnounce(`${d.profile.name}'s Kundali is ready. ${plain}`)
   const vargaItems = (n: VargaNumber) => k.planets.map((p) => ({ graha: p.graha, retrograde: p.retrograde, house: countHouse(vargaSign(k.ascendant, n), vargaSign(p.longitude, n)) }))
   const v = VARGAS.find((x) => x.d === varga)!
   return (
     <>
       {d.timeStatus !== 'ok' && <p role="status" className="mb-4 rounded-md bg-warn-soft p-3 text-sm text-warn">{d.timeStatus === 'ambiguous' ? 'This clock time occurred twice that day. The earlier one was used.' : 'This clock time was skipped by a daylight-saving change. Please check it.'}</p>}
       <Tabs label="Kundali sections" value={tab} onChange={setTab} options={[{ id: 'chart', label: 'Kundali' }, { id: 'planets', label: 'Planets and bhavas' }, { id: 'vargas', label: 'Divisional charts' }, { id: 'analysis', label: 'Analysis' }, { id: 'transits', label: 'Sade Sati' }]} />
+      {tab === 'chart' && <Plain text={plain} className="mb-5" />}
       {tab === 'chart' && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,28rem)_1fr]">
           <ChartView style={style} ascSign={k.ascendantSign} items={k.planets} caption="Rashi chart (D1)" />

@@ -3,10 +3,13 @@ import { ChevronRight } from 'lucide-react'
 import { activeDasha, DASHA_LEVELS, subPeriods, type DashaPeriod } from '@engine/dasha/vimshottari'
 import { formatDate } from '@engine/astro/time'
 import { GRAHA_NAMES } from '@engine/names'
+import { Plain } from '../components/Plain'
 import { ProfileGate } from '../components/ProfileGate'
 import { Badge, ErrorNote, Loading, Panel } from '../components/ui'
 import { call } from '../lib/api'
 import { useApp } from '../lib/store'
+import { periodLine } from '../lib/plain'
+import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 
 export default function Dasha() {
@@ -20,11 +23,14 @@ export default function Dasha() {
 
 function Load({ profileId, tz, stamp }: { profileId: string; tz: string; stamp: string }) {
   const q = useQuery(profileId + stamp, () => call('kundali:get', { profileId }))
+  const plain = q.data ? periodLine(activeDasha(q.data.dashas, Date.now(), 2), tz) : null
+  useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
   if (!q.data) return <Loading />
   const now = activeDasha(q.data.dashas, Date.now(), 4)
   return (
     <div className="space-y-5">
+      <Plain text={plain} />
       <Panel title="Running now">
         {now.length ? <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{now.map((d) => <li key={d.level}><p className="text-sm text-muted">{DASHA_LEVELS[d.level - 1]}</p><p className="font-display text-xl">{GRAHA_NAMES[d.lord]}</p><p className="text-sm tabular-nums">until {formatDate(d.end, tz)}</p></li>)}</ol> : <p>Today is outside the 120-year cycle of this chart.</p>}
       </Panel>

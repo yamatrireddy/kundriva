@@ -1,7 +1,7 @@
 {
   "name": "kundriva",
   "productName": "Kundriva",
-  "version": "0.2.0",
+  "version": "0.6.3",
   "description": "Offline-first Vedic astrology, Lal Kitab and Panchang desktop application",
   "author": "Kundriva",
   "private": true,

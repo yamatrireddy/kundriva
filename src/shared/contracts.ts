@@ -51,15 +51,24 @@ export const settingsSchema = z.strictObject({
   place: placeSchema,
   lalKitabRuleSet: z.string().max(50),
   navCollapsed: z.boolean(),
+  /** Speak screens and results with a voice installed on this computer. */
+  voice: z.boolean(),
+  /** Empty chooses one automatically. */
+  voiceName: z.string().max(200),
+  voiceRate: z.union([z.literal(0.9), z.literal(1), z.literal(1.15)]),
+  sounds: z.boolean(),
+  /** Voice commands: never, after the button, or always after the wake word. The microphone is refused while this is off. */
+  listen: z.enum(['off', 'button', 'wake']),
+  startScreen: z.boolean(),
   autoBackup: z.boolean(),
   autoBackupKeep: z.number().int().min(1).max(30),
 })
 export type Settings = z.infer<typeof settingsSchema>
 export const DEFAULT_SETTINGS: Settings = {
-  theme: 'system', chartStyle: 'north', ayanamsa: 'lahiri', nodeType: 'mean', dashaYearDays: 365.25,
+  theme: 'dark', chartStyle: 'north', ayanamsa: 'lahiri', nodeType: 'mean', dashaYearDays: 365.25,
   panchangProvider: 'astronomy-engine', monthSystem: 'purnimanta', yearStart: 'chaitra', sunrise: 'upperLimb',
   place: { placeName: 'New Delhi, India', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata' },
-  lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, autoBackup: true, autoBackupKeep: 7,
+  lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, voice: true, voiceName: '', voiceRate: 1, sounds: true, listen: 'button', startScreen: true, autoBackup: true, autoBackupKeep: 7,
 }
 
 export const REPORT_KINDS = ['kundali', 'lalkitab', 'varshphal', 'matching'] as const
@@ -70,6 +79,8 @@ const passphrase = z.string().min(8, 'Use at least 8 characters').max(256)
 export const inputSchemas = {
   'app:info': none,
   'app:integrity': none,
+  'window:state': none,
+  'window:control': z.strictObject({ action: z.enum(['minimize', 'toggleMaximize', 'close']) }),
   'profiles:list': z.strictObject({ query: z.string().max(120).optional() }),
   'profiles:get': byId,
   'profiles:create': profileInputSchema,
@@ -84,6 +95,7 @@ export const inputSchemas = {
   'matching:delete': byId,
   'panchang:day': z.strictObject({ date: isoDate, place: placeSchema }),
   'panchang:month': z.strictObject({ year: z.number().int().min(1800).max(2100), month: z.number().int().min(1).max(12), place: placeSchema }),
+  'sky:now': none,
   'places:countries': none,
   'places:search': z.strictObject({ query: z.string().max(120), country: z.string().regex(/^[A-Z]{2}$/).optional() }),
   'reports:generate': z.discriminatedUnion('kind', [

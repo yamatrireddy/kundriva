@@ -1,19 +1,21 @@
+import { Minus, Plus } from 'lucide-react'
+import { WindowControls } from './TitleBar'
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type Ref, type SelectHTMLAttributes } from 'react'
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
 export function Button({ variant = 'secondary', className, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'danger' | 'quiet' }) {
   const look = {
-    primary: 'bg-accent text-accent-ink border-accent hover:opacity-90', secondary: 'bg-panel border-line hover:border-gold',
-    danger: 'bg-panel text-accent border-accent hover:bg-accent-soft', quiet: 'border-transparent text-muted hover:text-ink hover:bg-accent-soft',
+    primary: 'glow-box bg-accent text-accent-ink border-accent hover:brightness-110', secondary: 'bg-panel/80 border-accent/45 hover:border-accent hover:bg-accent-soft hover:text-accent',
+    danger: 'bg-panel text-danger border-danger hover:bg-danger-soft', quiet: 'border-transparent text-muted hover:text-ink hover:bg-accent-soft',
   }[variant]
-  return <button type="button" {...p} className={cx('inline-flex items-center justify-center gap-2 rounded-md border px-3.5 py-1.5 text-sm font-medium transition disabled:opacity-50', look, className)} />
+  return <button type="button" {...p} className={cx('inline-flex items-center justify-center gap-2 bevel border px-3.5 py-1.5 font-display text-[15px] font-medium tracking-[0.03em] transition disabled:opacity-50', look, className)} />
 }
 
 export function PageHeader({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="text-3xl leading-tight">{title}</h1>{lead && <p className="mt-1 max-w-[65ch] text-muted">{lead}</p>}</div>
+      <div><h1 className="glow text-3xl leading-tight font-semibold tracking-[0.06em] uppercase">{title}</h1>{lead && <p className="mt-1 max-w-[65ch] text-muted">{lead}</p>}</div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </header>
   )
@@ -21,35 +23,48 @@ export function PageHeader({ title, lead, children }: { title: string; lead?: Re
 
 export function Panel({ title, children, className, actions }: { title?: string; children: ReactNode; className?: string; actions?: ReactNode }) {
   return (
-    <section className={cx('rounded-lg border border-line bg-panel p-5', className)}>
-      {title && <div className="mb-3 flex items-center justify-between gap-3"><h2 className="text-lg">{title}</h2>{actions}</div>}
+    <section className={cx('hud p-5', className)}>
+      {title && <div className="hud-head"><h2 className="hud-title">{title}</h2><span aria-hidden className="hud-ticks" />{actions}</div>}
       {children}
     </section>
   )
 }
 
-const control = 'w-full rounded-md border border-line bg-panel px-3 py-1.5 text-ink placeholder:text-muted aria-invalid:border-accent'
+export const control = 'hud-control w-full px-3 py-2 text-ink placeholder:text-muted'
 export function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: (p: { id: string; 'aria-invalid'?: true; 'aria-describedby'?: string }) => ReactNode }) {
   const id = useId()
   const note = error ?? hint
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">{label}</label>
+      <label htmlFor={id} className="hud-label">{label}</label>
       {children({ id, ...(error ? { 'aria-invalid': true as const } : {}), ...(note ? { 'aria-describedby': `${id}-n` } : {}) })}
-      {note && <p id={`${id}-n`} className={cx('mt-1 text-sm', error ? 'text-accent' : 'text-muted')}>{note}</p>}
+      {note && <p id={`${id}-n`} className={cx('mt-1 text-sm', error ? 'text-danger' : 'text-muted')}>{note}</p>}
     </div>
   )
 }
 export const Input = ({ className, ...p }: InputHTMLAttributes<HTMLInputElement> & { ref?: Ref<HTMLInputElement> }) => <input {...p} className={cx(control, className)} />
-export const Select = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(control, className)} />
+export const Select = ({ className, ...p }: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(control, 'hud-select', className)} />
+
+/** Whole number with buttons to go down and up. */
+export function Stepper({ value, onChange, min, max, ...p }: { value: number; onChange: (n: number) => void; min: number; max: number; id?: string }) {
+  const set = (n: number) => onChange(Math.max(min, Math.min(max, Math.trunc(n || 0))))
+  const side = 'hud-step grid w-10 shrink-0 place-content-center text-accent'
+  return (
+    <div className="flex">
+      <button type="button" aria-label="One less" disabled={value <= min} className={side} onClick={() => set(value - 1)}><Minus size={15} aria-hidden /></button>
+      <Input {...p} type="number" min={min} max={max} value={value} onChange={(e) => set(Number(e.target.value))} className="border-x-0! text-center tabular-nums" />
+      <button type="button" aria-label="One more" disabled={value >= max} className={side} onClick={() => set(value + 1)}><Plus size={15} aria-hidden /></button>
+    </div>
+  )
+}
 
 export function Table({ head, rows, numeric = [] }: { head: ReactNode[]; rows: { key: string; cells: ReactNode[] }[]; numeric?: number[] }) {
-  const c = (i: number) => cx('py-2 pr-4 align-middle last:pr-0', numeric.includes(i) && 'text-right tabular-nums')
+  const c = (i: number) => cx('px-3 py-2 align-middle', numeric.includes(i) && 'text-right tabular-nums')
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
-        <thead><tr className="border-b border-line text-left text-muted">{head.map((h, i) => <th key={i} scope="col" className={cx(c(i), 'font-medium')}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => <tr key={r.key} className="border-b border-line last:border-0">{r.cells.map((v, i) => <td key={i} className={c(i)}>{v}</td>)}</tr>)}</tbody>
+    <div className="table-wrap overflow-x-auto">
+      <table className="hud-table w-full text-sm">
+        <thead><tr className="text-left">{head.map((h, i) => <th key={i} scope="col" className={cx(c(i), 'font-display text-xs font-medium tracking-[0.08em] text-accent uppercase')}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r) => <tr key={r.key} className="transition-colors hover:bg-accent-soft/50 border-b border-line last:border-0">{r.cells.map((v, i) => <td key={i} className={c(i)}>{v}</td>)}</tr>)}</tbody>
       </table>
     </div>
   )
@@ -59,20 +74,20 @@ export const Badge = ({ tone = 'plain', children }: { tone?: 'plain' | 'good' | 
   <span className={cx('inline-block rounded px-1.5 py-0.5 text-xs font-medium whitespace-nowrap', { plain: 'border border-line text-muted', good: 'bg-good-soft text-good', warn: 'bg-warn-soft text-warn' }[tone])}>{children}</span>
 )
 
-export const Loading = ({ label = 'Calculating' }: { label?: string }) => <p role="status" className="py-10 text-center text-muted">{label}…</p>
+export const Loading = ({ label = 'Calculating' }: { label?: string }) => <p role="status" className="flex items-center justify-center gap-3 py-10 text-muted"><span aria-hidden className="scan size-5 rounded-full border-2 border-line border-t-accent" />{label}…</p>
 export const ErrorNote = ({ text, retry }: { text: string; retry?: () => void }) => (
-  <div role="alert" className="rounded-lg border border-accent bg-accent-soft p-4"><p>{text}</p>{retry && <Button className="mt-3" onClick={retry}>Try again</Button>}</div>
+  <div role="alert" className="rounded-lg border border-danger bg-danger-soft p-4"><p>{text}</p>{retry && <Button className="mt-3" onClick={retry}>Try again</Button>}</div>
 )
 export const Empty = ({ title, text, children }: { title: string; text: string; children?: ReactNode }) => (
-  <div className="rounded-lg border border-dashed border-line px-6 py-12 text-center"><h2 className="text-xl">{title}</h2><p className="mx-auto mt-1 max-w-[50ch] text-muted">{text}</p>{children && <div className="mt-4 flex justify-center gap-2">{children}</div>}</div>
+  <div className="border border-dashed border-line bg-panel/80 px-6 py-12 text-center"><h2 className="text-xl">{title}</h2><p className="mx-auto mt-1 max-w-[50ch] text-muted">{text}</p>{children && <div className="mt-4 flex justify-center gap-2">{children}</div>}</div>
 )
 
 export function Tabs<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { id: T; label: string }[]; label: string }) {
   return (
-    <div role="group" aria-label={label} className="mb-5 flex flex-wrap gap-1 border-b border-line">
+    <div role="group" aria-label={label} className="mb-5 flex flex-wrap gap-1 border-b border-accent/40">
       {options.map((o) => (
         <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}
-          className={cx('-mb-px border-b-2 px-3 py-2 text-sm font-medium', o.id === value ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink')}>{o.label}</button>
+          className={cx('hud-tab', o.id === value && 'hud-tab-on')}>{o.label}</button>
       ))}
     </div>
   )
@@ -82,8 +97,9 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { ref.current?.showModal() }, [])
   return (
-    <dialog ref={ref} aria-label={title} onClose={onClose} className="m-auto w-full max-w-md rounded-lg border border-line bg-panel p-6 text-ink backdrop:bg-black/50">
-      <h2 className="mb-3 text-xl">{title}</h2>{children}
+    <dialog ref={ref} aria-label={title} onClose={onClose} className="m-auto w-full max-w-md bevel-lg border border-accent bg-panel p-6 text-ink glow-box backdrop:bg-black/65">
+      <div className="hud-head"><h2 className="hud-title">{title}</h2><span aria-hidden className="hud-ticks" /></div>{children}
+      <WindowControls className="fixed top-0 right-0 text-rail-ink" />
     </dialog>
   )
 }
