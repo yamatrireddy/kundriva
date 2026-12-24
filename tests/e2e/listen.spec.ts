@@ -20,7 +20,7 @@ test.beforeAll(async () => {
   })
   page = await app.firstWindow()
   page.setDefaultTimeout(10_000)
-  await page.getByRole('button', { name: 'Enter', exact: true }).click()
+  await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 20_000 })
   await page.getByRole('button', { name: 'Mute voice', exact: true }).click()
 })
 test.afterAll(async () => { await app.close(); rmSync(dir, { recursive: true, force: true }) })

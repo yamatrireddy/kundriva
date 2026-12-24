@@ -14,8 +14,8 @@ export const test = base.extend<object, { run: Running }>({
       const app = await _electron.launch({ args: ['--disable-speech-synthesis-api', '--mute-audio', '.'], env })
       const page = await app.firstWindow()
       page.setDefaultTimeout(10_000)
-      await page.getByRole('button', { name: 'Enter', exact: true }).click()
-      await page.getByRole('navigation', { name: 'Main' }).waitFor()
+      // The loading screen opens the app by itself.
+      await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 20_000 })
       // Captions would repeat text that the tests look for. The voice has its own test.
       const mute = page.getByRole('button', { name: 'Mute voice', exact: true })
       if (await mute.isVisible()) await mute.click()

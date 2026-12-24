@@ -16,18 +16,9 @@ const GLYPHS: Record<Route, ReactNode> = {
   settings: <><path d="M12 1.5l9 5.2v10.6l-9 5.2-9-5.2V6.7z" /><circle cx="12" cy="12" r="3.5" /><path d="M12 1.5v7M3 17.3l6-3.5M21 17.3l-6-3.5" style={dim} /></>,
 }
 
-/** Glass hexagon that holds a menu icon. The open screen gets a lit frame inside a turning ring. */
-export const Hex = ({ active, children }: { active: boolean; children: ReactNode }) => (
-  <span aria-hidden className="hex">
-    {active && <svg viewBox="0 0 60 60" className="spin-slow absolute -inset-2"><circle cx="30" cy="30" r="28.5" strokeWidth="1.5" strokeDasharray="22 7.8" /></svg>}
-    <svg viewBox="0 0 40 40" className="absolute inset-0" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
-      <path d="M20 1.5l16 9.2v18.6l-16 9.2-16-9.2V10.7z" strokeWidth="1" className="hex-frame" />
-      <g transform="translate(10.4 10.4) scale(.8)">{children}</g>
-    </svg>
-  </span>
-)
+export const Glyph = ({ children }: { children: ReactNode }) => <svg viewBox="0 0 24 24" aria-hidden className="orbit-icon" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">{children}</svg>
 /** Menu icons drawn for Kundriva. */
-export const NavIcon = ({ id, active }: { id: Route; active: boolean }) => <Hex active={active}>{GLYPHS[id]}</Hex>
+export const NavIcon = ({ id }: { id: Route }) => <Glyph>{GLYPHS[id]}</Glyph>
 export const LabelsGlyph = ({ off }: { off: boolean }) => <><path d="M12 3l5 3v5.5l-5 3-5-3V6z" /><path d="M5 20h14" strokeWidth="2.2" style={off ? dim : undefined} />{off && <path d="M4 22L20 4" />}</>
 
 export const VoiceIcon = ({ on }: { on: boolean }) => (

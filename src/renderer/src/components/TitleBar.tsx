@@ -38,7 +38,7 @@ export function TitleBar() {
   return (
     <div className="drag relative flex h-9 shrink-0 items-center justify-between text-ink">
       <div className="flex items-center gap-2.5 pl-3.5">
-        <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-accent" strokeWidth="1.5"><circle cx="12" cy="12" r="10" strokeDasharray="12 3.7" /><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="2" className="fill-accent" /></svg>
+        <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-accent" strokeWidth="1.5"><circle cx="12" cy="12" r="6.5" strokeDasharray="8 2.2" /><circle cx="12" cy="12" r="2.6" className="fill-accent" /><ellipse cx="12" cy="12" rx="10.5" ry="4" transform="rotate(-28 12 12)" className="stroke-hot" /><circle cx="20" cy="6.6" r="1.8" className="fill-hot stroke-hot" /></svg>
         <p className="glow font-display text-[15px] font-semibold tracking-[0.28em] text-accent uppercase">Kundriva</p>
       </div>
       <svg viewBox="0 0 360 36" aria-hidden className="pointer-events-none absolute left-1/2 hidden h-9 w-90 -translate-x-1/2 fill-none stroke-accent md:block">

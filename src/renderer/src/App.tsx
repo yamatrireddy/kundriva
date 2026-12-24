@@ -11,7 +11,7 @@ import { TitleBar } from './components/TitleBar'
 import { Button, ErrorNote, Loading } from './components/ui'
 import { askForCommand, syncListening } from './lib/listen'
 import { SCREEN_NAMES, useApp, type Route } from './lib/store'
-import { chime, greeting, say, spokenNotice, useVoice, wakeSound } from './lib/voice'
+import { chime, greeting, say, spokenNotice, useVoice, wakeSound, welcome } from './lib/voice'
 
 const NAV: { id: Route; label: string; page: ComponentType }[] = [
   { id: 'dashboard', label: SCREEN_NAMES.dashboard, page: lazy(() => import('./pages/Dashboard')) },
@@ -49,7 +49,7 @@ function useTheme() {
 }
 
 /** Greets once, names each screen as it opens and reads notices aloud. */
-function useNarration(entered: boolean) {
+function useNarration(entered: boolean, welcomed: boolean) {
   const { route, editing, toasts, settings } = useApp()
   const label = route === 'generate' && editing ? `Edit ${editing.name}` : NAV.find((n) => n.id === route)!.label
   const seen = useRef<string | null>(null)
@@ -59,9 +59,9 @@ function useNarration(entered: boolean) {
     const first = seen.current === null
     seen.current = place
     useVoice.setState({ summary: label })
-    if (first) say(`${greeting(toLocal(Date.now(), settings.place.timezone).hour)}. Kundriva is ready.`, 'screen')
+    if (first) say(`${welcomed ? greeting(toLocal(Date.now(), settings.place.timezone).hour) : welcome(settings.userName)}. Kundriva is ready.`, 'screen')
     else { void chime('tick'); say(label, 'screen') }
-  }, [entered, place, label, settings.place.timezone])
+  }, [entered, welcomed, place, label, settings.place.timezone, settings.userName])
   const last = toasts.at(-1)
   const heard = useRef(0)
   useEffect(() => { if (last && last.id > heard.current) { heard.current = last.id; say(`${last.tone === 'error' ? 'Attention. ' : ''}${spokenNotice(last.text)}`) } }, [last])
@@ -89,29 +89,30 @@ export function App() {
   const startScreen = useApp((s) => s.settings.startScreen)
   const [started, setStarted] = useState(false)
   const entered = ready && (started || !startScreen)
+  const [welcomed, setWelcomed] = useState(false)
   // Turning the start-up screen on in Settings applies from the next start.
   useEffect(() => { if (entered) setStarted(true) }, [entered])
-  useNarration(entered)
+  useNarration(entered, welcomed)
   useCommands(entered)
   const Page = NAV.find((n) => n.id === route)!.page
   return (
     <div className={`flex h-full flex-col ${entered ? 'scrim' : ''}`}>
       <Backdrop dark={dark} />
       <TitleBar />
-      <div className="min-h-0 flex-1">{entered ? shell() : <Boot onEnter={() => { void chime('start'); setStarted(true) }} />}</div>
+      <div className="min-h-0 flex-1">{entered ? shell() : <Boot onDone={() => { setWelcomed(true); setStarted(true) }} />}</div>
     </div>
   )
   function shell() { return (
     <div className={`shell relative flex h-full flex-col ${compact ? 'shell-compact' : ''}`}>
       <AppBar screens={NAV} />
       <OrbitMenu compact={compact} />
-      <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-6xl px-8 pt-6">
+      <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-6xl px-3 pt-6">
         <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading label="Opening" />}><div className="screen-in"><Page /></div></Suspense></Boundary>
       </div></main>
       <StatusBar />
       <Caption />
       <CommandHelp />
-      <div aria-live="polite" className="over-orbit fixed right-5 z-10 w-96 space-y-2">
+      <div aria-live="polite" className="over-orbit beside-arc fixed z-10 w-96 space-y-2">
         {toasts.map((t) => (
           <div key={t.id} role={t.tone === 'error' ? 'alert' : undefined} className={`flex items-start justify-between gap-3 bevel border bg-panel p-3 text-sm shadow-lg ${t.tone === 'error' ? 'border-danger' : 'border-accent'}`}>
             <span className="min-w-0 break-words">{t.text}</span><Button variant="quiet" className="-m-1 px-1.5" aria-label="Dismiss" onClick={() => dismiss(t.id)}><X size={15} aria-hidden /></Button>

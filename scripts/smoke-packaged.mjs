@@ -28,8 +28,7 @@ try {
   }
   if (!browser) throw new Error('The application did not start')
   const page = browser.contexts()[0].pages()[0]
-  await page.getByRole('button', { name: 'Enter', exact: true }).click({ timeout: 20_000 })
-  await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 20_000 })
+  await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 40_000 })
   const result = await page.evaluate(async () => {
     const api = window.kundriva
     const ok = async (p) => { const r = await p; if (!r.ok) throw new Error(JSON.stringify(r.error)); return r.data }

@@ -103,6 +103,8 @@ export const spokenNotice = (text: string) => text.replace(/\s(?:saved to|export
 
 export const greeting = (hour: number) => (hour >= 4 && hour < 12 ? 'Good morning' : hour >= 12 && hour < 17 ? 'Good afternoon' : 'Good evening')
 
+export const welcome = (name: string) => (name ? `Welcome ${name}` : 'Welcome')
+
 let audio: AudioContext | undefined
 let awake: Promise<unknown> | undefined
 /** Creating the first AudioContext freezes the page for a second or more while the system opens its sound device. Listing the devices starts the same service without blocking. It does not open the microphone. */

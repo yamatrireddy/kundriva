@@ -39,6 +39,8 @@ export interface Profile extends ProfileInput {
 }
 
 export const settingsSchema = z.strictObject({
+  /** Used in the welcome. May be empty. */
+  userName: z.string().trim().max(60),
   theme: z.enum(['system', 'light', 'dark']),
   chartStyle: z.enum(['north', 'south']),
   ayanamsa: z.enum(AYANAMSA_IDS),
@@ -65,6 +67,7 @@ export const settingsSchema = z.strictObject({
 })
 export type Settings = z.infer<typeof settingsSchema>
 export const DEFAULT_SETTINGS: Settings = {
+  userName: 'Yamatri',
   theme: 'dark', chartStyle: 'north', ayanamsa: 'lahiri', nodeType: 'mean', dashaYearDays: 365.25,
   panchangProvider: 'astronomy-engine', monthSystem: 'purnimanta', yearStart: 'chaitra', sunrise: 'upperLimb',
   place: { placeName: 'New Delhi, India', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata' },

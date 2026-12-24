@@ -22,15 +22,15 @@ Type dates as year-month-day, such as 1990-05-17, or open the calendar with its 
 
 ## Start-up screen and voice
 
-The app opens on a start-up screen. Press **Enter** to go in. You can skip it under Settings, Assistant.
+While the app loads, the grahas light up one after another and the assistant welcomes you by name. The app then opens by itself. Under Settings, Assistant, you can change **Your name** or skip this screen.
 
-The assistant greets you, reads a short briefing for today, names each screen and reads out results, with a caption at the bottom. **It says names and chart details aloud**, so mute it in the app bar when others can hear. Results are explained in everyday words, with the traditional name after them. The same text is shown under **In simple words** on the result screens. The core in the middle of the menu stops the voice or repeats the summary of the open screen.
+The assistant greets you, reads a short briefing for today, names each screen and reads out results, with a caption at the bottom. **It says names and chart details aloud**, so mute it in the app bar when others can hear. Results are explained in everyday words, with the traditional name after them. The same text is shown under **In simple words** on the result screens. The core at the bottom stops the voice or repeats the summary of the open screen.
 
 Speech uses only voices installed on your computer and works offline. Voices that run on a server are never used. An Indian English voice, such as Microsoft Ravi or Heera, is chosen when one is installed, otherwise the nearest English one. To add one on Windows, open Windows Settings, *Time & language*, *Speech*, and under *Manage voices* add English (India); this download comes from Microsoft and needs internet once. Then restart Kundriva. Choose the voice and its speed under Settings, Assistant. On Linux, speech needs `speech-dispatcher`; without it you see captions only.
 
 ## Voice commands
 
-Press the glowing core in the middle of the menu, or **Ctrl+J**, and say what you want within eight seconds. You can use full, polite sentences, such as "Could you please show me today's Panchang". The microphone then turns off again.
+Press the glowing core at the bottom, or **Ctrl+J**, and say what you want within eight seconds. You can use full, polite sentences, such as "Could you please show me today's Panchang". The microphone then turns off again.
 
 | Say | What happens |
 | --- | --- |
@@ -49,9 +49,9 @@ Speech is understood on your computer. Sound is never saved or sent. Commands ca
 
 ## Window, menu and app bar
 
-Kundriva draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.
+Kundriva opens filling the screen and draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.
 
-The menu floats above the bottom of the window: one glass hexagon for each screen, on an orbit around the assistant's core. The open screen is lit, inside a turning ring. **Hide labels** leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll and fade out behind the menu. The line at the bottom shows the ayanamsa and default place that calculations use.
+The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
 
 The app bar at the top is always available. It has no background of its own, and its controls float over the scene. Search people and screens with **Ctrl+K**, start a **New Kundali**, or switch between light and dark. The **system menu** at its right end holds profiles, reports, settings, the theme and the exit. The app opens in the dark, deep-space display. Behind it, the nine grahas circle a wheel of the twelve rashis and twenty-seven nakshatras. This is decoration: for real positions, see the dial on the Dashboard. If your computer is set to reduce motion, the background and all animations stand still.
 

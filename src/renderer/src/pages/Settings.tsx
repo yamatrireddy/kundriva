@@ -37,6 +37,7 @@ export default function Settings() {
       <div className="space-y-5">
         <Panel title="Appearance"><div className="grid gap-4 sm:grid-cols-2">{pick('Theme', 'theme', [['system', 'Match the system'], ['light', 'Light'], ['dark', 'Dark, deep space']])}{pick('Chart style', 'chartStyle', [['north', 'North Indian'], ['south', 'South Indian']], 'Lal Kitab always uses the North Indian form.')}</div></Panel>
         <Panel title="Assistant" actions={<Button disabled={!s.voice} onClick={() => say('Kundriva is ready.', 'screen')}>Test voice</Button>}><div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Your name" hint="Used when Kundriva welcomes you.">{(p) => <Input {...p} key={s.userName} defaultValue={s.userName} maxLength={60} onBlur={(e) => { const userName = e.target.value.trim(); if (userName !== s.userName) void saveSettings({ userName }) }} />}</Field>
           {pick('Speech', 'voice', [[true, 'On, with captions'], [false, 'Off']])}
           {pick('Voice', 'voiceName', [['', autoVoice ? `Automatic (${autoVoice.name})` : 'Automatic'], ...voices.map((v): [string, string] => [v.name, v.name])], voices.length ? 'Voices come from this computer and work offline. Add more in your system’s speech settings.' : 'No voice is installed, so only captions appear. Add one in your system’s speech settings.')}
           {pick('Speaking speed', 'voiceRate', [[0.9, 'Slower'], [1, 'Normal'], [1.15, 'Faster']])}

@@ -25,6 +25,8 @@ let window: BrowserWindow | null = null
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 900, minHeight: 620, show: false, backgroundColor: '#040a14', title: 'Kundriva',
+    // A packaged Windows build takes the icon from its own program file.
+    ...(app.isPackaged ? {} : { icon: join(app.getAppPath(), 'build/icon.png') }),
     frame: false, // The page draws its own title bar and window buttons.
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
@@ -38,7 +40,8 @@ function createWindow(): BrowserWindow {
     if (i.key === 'F12') win.webContents.toggleDevTools()
     else if (i.key === 'F5') win.webContents.reload()
   })
-  win.once('ready-to-show', () => win.show())
+  // Always opens filling the screen. The size above is used only after the window is restored.
+  win.once('ready-to-show', () => { win.maximize(); win.show() })
   win.on('closed', () => (window = null))
   void win.loadURL(devUrl ?? `${APP_ORIGIN}/`)
   return win

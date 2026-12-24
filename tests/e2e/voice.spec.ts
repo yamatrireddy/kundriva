@@ -59,7 +59,7 @@ test('the assistant speaks screens and results, and can be stopped and muted', a
   expect(await fake(page)).toHaveLength(count)
 })
 
-test('the start-up screen can be skipped', async ({ run }) => {
+test('the loading screen welcomes the user, opens the app by itself and can be skipped', async ({ run }) => {
   await nav(run.page, 'Settings')
   await run.page.getByLabel('Start-up screen').selectOption({ label: 'Skip' })
   await expect(run.page.getByLabel('Start-up screen')).toHaveValue('false')
@@ -69,8 +69,15 @@ test('the start-up screen can be skipped', async ({ run }) => {
   await run.page.getByLabel('Start-up screen').selectOption({ label: 'Show' })
   await expect(run.page.getByRole('heading', { name: 'Settings' })).toBeVisible()
   await run.page.reload()
-  await expect(run.page.getByRole('button', { name: 'Enter', exact: true })).toBeFocused()
-  if (shots) await run.page.screenshot({ path: join(shots, 'boot.png'), animations: 'disabled' })
-  await run.page.keyboard.press('Enter')
+  await expect(run.page.getByRole('progressbar', { name: 'Loading Kundriva' })).toBeVisible()
+  await expect(run.page.getByRole('heading', { name: 'Welcome Yamatri' })).toBeVisible()
+  await expect(run.page.getByRole('button', { name: 'Enter', exact: true })).toHaveCount(0)
+  await expect(run.page.getByRole('navigation', { name: 'Main' })).toBeVisible()
+  await nav(run.page, 'Settings')
+  await run.page.getByLabel('Your name').fill('Asha')
+  await run.page.getByLabel('Your name').blur()
+  await run.page.waitForTimeout(300)
+  await run.page.reload()
+  await expect(run.page.getByRole('heading', { name: 'Welcome Asha' })).toBeVisible()
   await expect(run.page.getByRole('navigation', { name: 'Main' })).toBeVisible()
 })

@@ -86,35 +86,48 @@
   .hud-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .hud-tab-on, .hud-tab-on:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); border-bottom-color: var(--accent); background: var(--accent-soft); }
   /* The page fades out before it reaches the menu, so nothing shows through the labels. The strip at the right keeps the scrollbar whole. */
-  .shell { --orbit: 138px; }
-  .shell-compact { --orbit: 108px; }
+  .shell { --orbit: 138px; --sag: 30px; --key: 184px; --step: clamp(70px, calc((100vh - 150px) / 6), 96px); --side: calc(var(--key) + var(--sag) + 16px); }
+  @media (width < 1400px) { .shell { --key: 154px; --sag: 22px; } }
+  .shell-compact { --orbit: 108px; --key: 68px; --step: clamp(58px, calc((100vh - 150px) / 6), 74px); }
   .shell > main {
-    padding-bottom: var(--orbit); scroll-padding: 24px 0 calc(var(--orbit) + 12px);
+    padding: 0 calc(var(--side) - 12px) var(--orbit) var(--side); scroll-padding: 24px 0 calc(var(--orbit) + 12px);
     mask: linear-gradient(#000, #000) 100% 0 / 12px 100% no-repeat, linear-gradient(transparent, #000 22px, #000 calc(100% - var(--orbit) - 6px), transparent calc(100% - var(--orbit) + 34px));
   }
   .over-orbit { bottom: calc(var(--orbit) + 44px); }
-  .orbit { --sag: 26px; position: absolute; z-index: 5; left: 50%; bottom: 36px; width: min(100% - 40px, 1010px); height: calc(var(--orbit) - 16px); translate: -50%; pointer-events: none; }
+  .beside-arc { right: calc(var(--side) + 12px); }
+  /* The two arcs bend like brackets around the page, in line with the wheel behind them. */
+  .orbit { position: absolute; z-index: 5; inset: 56px 0 28px; pointer-events: none; }
+  .orbit nav { position: absolute; inset: 0; }
   .orbit button { pointer-events: auto; }
-  .orbit-line { position: absolute; inset: 40px 0 auto; width: 100%; height: var(--sag); overflow: visible; fill: none; stroke: var(--accent); opacity: 0.7; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) 0 50% / 100% 60px; }
-  .orbit-slots { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); padding-top: 16px; }
-  .orbit-slots li { translate: 0 calc(var(--drop) * var(--sag)); animation: deploy 0.45s var(--late) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
-  .orbit-node { @apply relative flex w-full flex-col items-center gap-1 text-ink; }
+  .arc { position: absolute; top: 50%; width: var(--key); height: calc(var(--step) * 6); translate: 0 -50%; }
+  .arc-left { left: 10px; --in: 1; }
+  .arc-right { right: 20px; --in: -1; }
+  .arc ul { display: grid; align-items: center; height: 100%; grid-template-rows: repeat(6, minmax(0, 1fr)); }
+  .arc li { translate: calc(var(--bend) * var(--sag) * var(--in)) 0; animation: deploy 0.45s var(--late) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+  /* The line runs behind the middle of the buttons. */
+  .arc-line { position: absolute; left: 50%; top: 0; width: var(--sag); height: 100%; overflow: visible; fill: none; stroke: var(--accent); opacity: 0.7; mask: linear-gradient(transparent, #000 14%, #000 86%, transparent) 50% 0 / 60px 100%; }
+  .arc-right .arc-line { left: auto; right: 50%; scale: -1 1; }
+  /* The same shape as the page's buttons: two cut corners, dark glass, and solid for the open screen. */
+  .orbit-node { @apply relative flex w-full items-center gap-2.5 px-3 py-2 text-ink transition; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 9px 0; corner-shape: bevel; background: color-mix(in srgb, var(--panel) 92%, transparent); }
+  .orbit-icon { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; color: var(--accent); }
   .orbit-label { @apply font-display text-xs leading-[1.15] tracking-[0.02em]; text-align: center; text-shadow: 0 0 5px var(--paper), 0 0 5px var(--paper); }
-  .hex { position: relative; display: block; width: 48px; height: 48px; color: color-mix(in srgb, var(--accent) 82%, var(--ink)); transition: transform 0.18s ease-out; background: radial-gradient(closest-side, var(--paper) 62%, transparent); }
-  .hex svg { fill: none; stroke: currentColor; }
-  .hex-frame { fill: color-mix(in srgb, var(--accent) 9%, var(--panel)); stroke: color-mix(in srgb, var(--accent) 55%, transparent); transition: fill 0.18s, stroke 0.18s; }
-  .orbit-node:hover .hex, .orbit-node:focus-visible .hex { transform: translateY(-4px) scale(1.1); }
-  .orbit-node:hover .hex-frame, .orbit-node:focus-visible .hex-frame { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); }
-  .orbit-node:hover .orbit-label { color: var(--accent); }
-  .orbit-node[aria-current] .hex { color: var(--accent-ink); }
-  .orbit-node[aria-current] .hex-frame { fill: var(--accent); stroke: var(--accent); }
-  .orbit-node[aria-current] .hex > .spin-slow { stroke: var(--hot); }
-  .orbit-node[aria-current] .orbit-label { @apply font-semibold text-accent; }
-  .orbit-minor .hex { opacity: 0.75; }
-  /* Without labels, the name appears above the icon it belongs to. */
-  .orbit[data-compact] .orbit-node .orbit-label { position: absolute; bottom: calc(100% + 8px); padding: 4px 10px; white-space: nowrap; border: 1px solid var(--accent); border-radius: 7px 0; corner-shape: bevel; background: var(--panel); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+  .orbit-node .orbit-label { @apply text-[15px] font-semibold tracking-[0.03em] whitespace-nowrap; text-shadow: none; }
+  .orbit-node:is(:hover, :focus-visible) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .orbit-node[aria-current] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 16px -3px var(--glow); }
+  .orbit-node[aria-current] .orbit-icon { color: inherit; }
+  .orbit-node[aria-current]:hover { filter: brightness(1.1); }
+  /* Smaller screens keep the wide shape with smaller text. The page between the arcs gives up the room. */
+  @media (width < 1400px) {
+    .orbit-node { @apply gap-2 px-2.5; }
+    .orbit-node .orbit-label { @apply text-[13px] tracking-[0.01em]; }
+    .orbit-icon { width: 19px; height: 19px; }
+  }
+  /* Without labels, the name appears beside the icon it belongs to. */
+  .orbit[data-compact] .orbit-node { @apply justify-center px-0 py-2; }
+  .orbit[data-compact] .orbit-node .orbit-label { position: absolute; top: 50%; left: calc(100% + 8px); translate: 0 -50%; padding: 4px 10px; white-space: nowrap; color: var(--ink); border: 1px solid var(--accent); border-radius: 7px 0; corner-shape: bevel; background: var(--panel); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
   .orbit[data-compact] .orbit-node:is(:hover, :focus-visible) .orbit-label { opacity: 1; }
-  .orbit-core { position: absolute; left: 50%; top: 0; width: 14.28%; translate: -50%; }
+  .orbit[data-compact] .arc-right .orbit-node .orbit-label { left: auto; right: calc(100% + 8px); }
+  .orbit-core { position: absolute; left: 50%; bottom: 8px; width: 144px; height: calc(var(--orbit) - 16px); translate: -50%; }
   .orbit-core > button:first-child { @apply flex w-full flex-col items-center gap-1 text-accent; }
   .orbit-core > button:first-child:disabled { opacity: 0.6; }
   .orbit-core > button > :first-child:not(svg) { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, var(--paper)), var(--paper) 88%, transparent); transition: transform 0.18s ease-out; }
@@ -155,7 +168,17 @@
   .spin-fast-back { animation: spin 4s linear infinite reverse; }
   .pulse { animation: pulse 0.9s ease-in-out infinite alternate; transform-origin: center; }
   .wave { animation: wave 0.7s ease-in-out infinite alternate; }
-  .boot-line { animation: boot-line 0.35s ease-out backwards; }
+  /* Loading screen: a graha is dark until its part of the app is ready, then draws its orbit and starts to circle. */
+  .graha { fill: none; }
+  .graha-path { stroke: var(--accent); opacity: 0.22; stroke-dasharray: 2 6; }
+  .graha-trail { stroke: var(--glow-c); stroke-width: 1.6; opacity: 0.75; stroke-dasharray: 100; stroke-dashoffset: 100; transform: rotate(var(--from)); transition: stroke-dashoffset 0.9s ease-out; }
+  .graha-turn { transform: rotate(var(--from)); animation: graha var(--turn) linear infinite paused; }
+  .graha-body { fill: var(--panel); stroke: var(--accent); stroke-opacity: 0.5; transition: fill 0.3s, stroke 0.3s; }
+  .graha-ring { stroke: var(--glow-c); stroke-width: 1.6; opacity: 0.3; }
+  .graha[data-lit] .graha-trail { stroke-dashoffset: 0; }
+  .graha[data-lit] .graha-turn { animation-play-state: running; }
+  .graha[data-lit] .graha-body { fill: var(--c); stroke: var(--glow-c); stroke-opacity: 1; filter: drop-shadow(0 0 6px var(--glow-c)); }
+  .graha[data-lit] .graha-ring { opacity: 1; }
   .glow-core { filter: drop-shadow(0 0 22px var(--glow)); }
   .hud-label { @apply mb-1.5 flex items-center gap-2 font-display text-sm tracking-[0.05em] text-muted; }
   .hud-label::before { content: ''; width: 6px; height: 6px; border: 1px solid var(--accent); transform: rotate(45deg); transition: background 0.15s; }
@@ -185,10 +208,10 @@
   .scan { animation: spin 1.4s linear infinite; }
 }
 @keyframes screen-in { from { opacity: 0; } }
-@keyframes deploy { from { opacity: 0; transform: translateY(36px) scale(0.6); } }
+@keyframes deploy { from { opacity: 0; transform: translateX(calc(var(--in, 1) * -36px)) scale(0.6); } }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 14vh) scale(1.25); } }
 @keyframes pulse { from { transform: scale(0.88); opacity: 0.7; } }
 @keyframes wave { from { transform: scaleY(0.2); } }
-@keyframes boot-line { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes graha { from { transform: rotate(var(--from)); } to { transform: rotate(calc(var(--from) + 360deg)); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -22,6 +22,7 @@ npm run dev            # run with live reload
 | `npm test` | Engine, database, backup and IPC tests |
 | `npm run build` | Build into `out/` |
 | `npm run test:e2e` | Drive the built application (run `build` first) |
+| `npx electron scripts/build-icon.mjs` | Redraw the application icon |
 | `npm run dist:win` | Windows installer in `release/` |
 | `npm run dist:linux` | Linux AppImage and deb in `release/`, on a Linux computer |
 | `node scripts/smoke-packaged.mjs <executable>` | Check a packaged build |

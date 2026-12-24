@@ -6,6 +6,11 @@ const shots = process.env['KUNDRIVA_SHOTS']
 test('the window has its own title bar and no system menu', async ({ run: { page, app } }) => {
   const win = () => app.evaluate(({ BrowserWindow, Menu }) => { const w = BrowserWindow.getAllWindows()[0]!; return { max: w.isMaximized(), min: w.isMinimized(), menu: Menu.getApplicationMenu() !== null, frame: w.getSize()[1]! - w.getContentSize()[1]! } })
   if (process.platform !== 'darwin') expect((await win()).menu).toBe(false)
+  // It opens filling the screen.
+  await expect.poll(async () => (await win()).max).toBe(true)
+  await page.getByRole('button', { name: 'Restore window' }).click()
+  await expect.poll(async () => (await win()).max).toBe(false)
+  // Windows adds a hidden overhang to a maximized window, so the frame is measured now.
   expect((await win()).frame).toBe(0)
   await page.getByRole('button', { name: 'Maximize window' }).click()
   await expect.poll(async () => (await win()).max).toBe(true)
@@ -19,7 +24,7 @@ test('the window has its own title bar and no system menu', async ({ run: { page
   await expect.poll(async () => (await win()).min).toBe(false)
 })
 
-test('the menu floats free of every edge and the header has no bar', async ({ run: { page } }) => {
+test('the menu stands left and right of the page and the header has no bar', async ({ run: { page, app } }) => {
   const menu = page.getByRole('navigation', { name: 'Main' })
   const names = ['Dashboard', 'Generate Kundali', 'Vedic Astrology', 'Lal Kitab', 'Kundali Matching', 'Panchang', 'Dasha', 'Varshphal', 'Saved Profiles', 'Reports', 'Settings']
   const gaps = () => menu.evaluate((n) => { const b = [...n.querySelectorAll('button')].map((x) => x.getBoundingClientRect()); return Math.min(...b.map((r) => Math.min(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom))) })
@@ -30,6 +35,19 @@ test('the menu floats free of every edge and the header has no bar', async ({ ru
     expect(await page.locator('main').evaluate((m) => { m.scrollTop = m.scrollHeight; const end = m.firstElementChild!.getBoundingClientRect().bottom; m.scrollTop = 0; return end <= document.querySelector('.orbit-core')!.getBoundingClientRect().top }), name).toBe(true)
   }
   expect(await gaps()).toBeGreaterThan(8)
+  // Neither arc covers the page, also in the smallest window.
+  for (const size of [[900, 620], [1240, 820]] as const) {
+    await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]!.setSize(w, h), size)
+    await expect.poll(() => page.evaluate(() => innerWidth)).toBe(size[0])
+    await page.waitForTimeout(700)
+    const clear = await menu.evaluate((n) => {
+      const text = document.querySelector('main')!.firstElementChild!.getBoundingClientRect()
+      const [left, right] = [...n.querySelectorAll('ul')].map((u) => [...u.querySelectorAll('button')].map((b) => b.getBoundingClientRect()))
+      const apart = (r: DOMRect[]) => r.every((b, i) => !i || b.top >= r[i - 1]!.bottom - 1)
+      return { left: left!.every((b) => b.right <= text.left + 12), right: right!.every((b) => b.left >= text.right - 12), apart: apart(left!) && apart(right!), wide: [...left!, ...right!].every((b) => b.width > b.height * 2.5), inside: [...left!, ...right!].every((b) => b.top >= 0 && b.bottom <= innerHeight) }
+    })
+    expect(clear).toEqual({ left: true, right: true, apart: true, wide: true, inside: true })
+  }
   const bar = await page.getByRole('banner').evaluate((h) => { const all = [h, document.querySelector('.drag')!]; return all.map((e) => `${getComputedStyle(e).backgroundColor} ${getComputedStyle(e).borderBottomWidth}`) })
   expect(bar).toEqual(['rgba(0, 0, 0, 0) 0px', 'rgba(0, 0, 0, 0) 0px'])
 })
