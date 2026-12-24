@@ -11,10 +11,14 @@ export const test = base.extend<object, { run: Running }>({
     const dir = mkdtempSync(join(tmpdir(), 'kundriva-e2e-'))
     const env = { ...process.env, KUNDRIVA_DATA_DIR: join(dir, 'data') } as Record<string, string>
     const launch = async () => {
-      const app = await _electron.launch({ args: ['.'], env })
+      const app = await _electron.launch({ args: ['--disable-speech-synthesis-api', '--mute-audio', '.'], env })
       const page = await app.firstWindow()
       page.setDefaultTimeout(10_000)
+      await page.getByRole('button', { name: 'Enter', exact: true }).click()
       await page.getByRole('navigation', { name: 'Main' }).waitFor()
+      // Captions would repeat text that the tests look for. The voice has its own test.
+      const mute = page.getByRole('button', { name: 'Mute voice', exact: true })
+      if (await mute.isVisible()) await mute.click()
       return { app, page }
     }
     const run: Running = {

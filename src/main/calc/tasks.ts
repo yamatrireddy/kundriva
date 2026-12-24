@@ -24,6 +24,7 @@ const places = (file: string) => (placeIndex ??= parsePlaces(brotliDecompressSyn
 /** Calculations and lookups that need no database. They run in a worker thread in the app and inline in tests. */
 export const tasks = {
   chart: (p: { birth: BirthMoment; cfg: CalcConfig }) => computeChart(localToUtc(p.birth.birthDate, p.birth.birthTime, p.birth.timezone).ms, p.birth, p.cfg),
+  sky: (p: { utc: number; loc: GeoLocation; cfg: CalcConfig }) => computeChart(p.utc, p.loc, p.cfg),
   vedic(p: { raw: RawChart; cfg: PanchangConfig }) {
     const k = buildKundali(p.raw)
     return {

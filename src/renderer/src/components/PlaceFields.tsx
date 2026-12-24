@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Place } from '@shared/contracts'
 import { call } from '../lib/api'
 import { useQuery } from '../lib/useQuery'
@@ -16,7 +16,6 @@ const degrees = (v: number, plus: string, minus: string) => `${Math.abs(v).toFix
 
 /** Country and city search over the bundled world list, with every value open to manual editing. */
 export function PlaceFields({ value, onChange, errors = {} }: { value: Place; onChange: (p: Place) => void; errors?: Errors }) {
-  const zoneList = useId()
   const countries = useQuery('countries', loadCountries)
   /** The last complete place: Escape returns to it. */
   const [settled, setSettled] = useState(value)
@@ -35,6 +34,10 @@ export function PlaceFields({ value, onChange, errors = {} }: { value: Place; on
   const waiting = search.loading || asked !== query.trim()
 
   zones ??= Intl.supportedValuesOf('timeZone').map((z) => (z === 'Asia/Calcutta' ? 'Asia/Kolkata' : z))
+  const typed = value.timezone.trim().toLowerCase()
+  // A finished zone offers its neighbours instead of only itself.
+  const wanted = zones.some((z) => z.toLowerCase() === typed) ? typed.split('/')[0]! : typed.replaceAll(' ', '_')
+  const zoneHits = typed ? zones.filter((z) => z.toLowerCase().includes(wanted)).slice(0, 60) : zones
   const num = (s: string) => (s === '' ? Number.NaN : Number(s))
   const shown = (n: number) => (Number.isNaN(n) ? '' : n)
   /** A new name must never keep the coordinates of the place that was there before. */
@@ -65,6 +68,7 @@ export function PlaceFields({ value, onChange, errors = {} }: { value: Place; on
             const place = { placeName, latitude, longitude, timezone }
             setSettled(place); setChosen(null); setQuery(''); onChange(place)
           }}
+          busy={query.trim().length > 1 && waiting}
           onCancel={() => { setQuery(''); onChange(settled) }}
           empty={query.trim().length < 2 ? null : waiting ? 'Searching…' : (
             <>Nothing found{countryName ? ` in ${countryName}` : ''}. {countryName && <button type="button" className="underline" onClick={() => setChosen('')}>Search all countries</button>} You can also keep this name and enter its coordinates below.</>
@@ -73,8 +77,7 @@ export function PlaceFields({ value, onChange, errors = {} }: { value: Place; on
       <Field label="Latitude" error={errors.latitude} hint="South is negative">{(p) => <Input {...p} type="number" step="any" value={shown(value.latitude)} onChange={(e) => onChange({ ...value, latitude: num(e.target.value) })} />}</Field>
       <Field label="Longitude" error={errors.longitude} hint="West is negative">{(p) => <Input {...p} type="number" step="any" value={shown(value.longitude)} onChange={(e) => onChange({ ...value, longitude: num(e.target.value) })} />}</Field>
       <div className="col-span-2">
-        <Field label="Time zone" error={errors.timezone} hint="Historical daylight-saving changes are applied for named zones.">{(p) => <Input {...p} list={zoneList} value={value.timezone} autoComplete="off" onChange={(e) => onChange({ ...value, timezone: e.target.value })} />}</Field>
-        <datalist id={zoneList}>{zones.map((z) => <option key={z} value={z} />)}</datalist>
+        <Field label="Time zone" error={errors.timezone} hint="Historical daylight-saving changes are applied for named zones.">{(p) => <Combobox {...p} text={value.timezone} onText={(timezone) => onChange({ ...value, timezone })} options={zoneHits.map((z) => ({ key: z, label: z }))} onPick={(i) => onChange({ ...value, timezone: zoneHits[i]! })} />}</Field>
       </div>
     </div></div>
   )

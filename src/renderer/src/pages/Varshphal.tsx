@@ -5,10 +5,13 @@ import { GRAHA_NAMES, SIGNS } from '@engine/names'
 import { buildKundali } from '@engine/vedic/kundali'
 import type { Profile } from '@shared/contracts'
 import { ChartView } from '../components/ChartView'
+import { Plain } from '../components/Plain'
 import { ProfileGate, ReportButton } from '../components/ProfileGate'
-import { ErrorNote, Field, Input, Loading, Panel, Table, Tabs } from '../components/ui'
+import { ErrorNote, Field, Loading, Panel, Stepper, Table, Tabs } from '../components/ui'
 import { call } from '../lib/api'
 import { useApp } from '../lib/store'
+import { sign } from '../lib/plain'
+import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 import { LalKitabView } from './LalKitab'
 
@@ -29,7 +32,7 @@ function Years({ p }: { p: Profile }) {
     <>
       <Tabs label="Annual chart system" value={system} onChange={setSystem} options={[{ id: 'tajika', label: 'Vedic (Tajika)' }, { id: 'lalkitab', label: 'Lal Kitab' }]} />
       <div className="mb-5 flex flex-wrap items-end gap-4">
-        <div className="w-44"><Field label="Completed years of age">{(f) => <Input {...f} type="number" min={0} max={119} value={age} onChange={(e) => setAge(Math.max(0, Math.min(119, Math.trunc(Number(e.target.value) || 0))))} />}</Field></div>
+        <div className="w-56"><Field label="Completed years of age">{(f) => <Stepper {...f} min={0} max={119} value={age} onChange={setAge} />}</Field></div>
         {system === 'tajika' && <ReportButton input={{ kind: 'varshphal', profileId: p.id, age }} />}
       </div>
       {system === 'tajika' ? <Tajika p={p} age={age} /> : <LkYear p={p} year={age + 1} />}
@@ -40,12 +43,15 @@ function Years({ p }: { p: Profile }) {
 function Tajika({ p, age }: { p: Profile; age: number }) {
   const settings = useApp((s) => s.settings)
   const q = useQuery(`${p.id}${p.updatedAt}${age}${JSON.stringify(settings)}`, () => call('varshphal:tajika', { profileId: p.id, age }))
+  const plain = q.data ? `This chart is for the year that begins after ${q.data.year.age} completed ${q.data.year.age === 1 ? 'year' : 'years'} of age. The rising sign for that year is ${sign(Math.floor(q.data.year.chart.ascendant / 30) % 12)}.` : null
+  useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
   if (!q.data) return <Loading />
   const y = q.data.year
   const k = buildKundali(y.chart)
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,26rem)_1fr]">
+      <Plain text={plain} className="lg:col-span-2" />
       <ChartView style={settings.chartStyle} ascSign={k.ascendantSign} items={k.planets} caption={`Annual chart after ${y.age} completed years, cast for the birthplace`} />
       <div className="space-y-5">
         <Panel title="Solar year"><dl className="grid gap-3 sm:grid-cols-2">{[['Begins', `${formatDate(k.utc, p.timezone)} ${formatTime(k.utc, p.timezone)}`], ['Ends', formatDate(y.end, p.timezone)], ['Annual Lagna', SIGNS[k.ascendantSign]], ['Muntha', `${SIGNS[y.munthaSign]}, house ${y.munthaHouse}`], ['Muntha lord', GRAHA_NAMES[y.munthaLord]]].map(([a, b]) => <div key={a}><dt className="text-sm text-muted">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl></Panel>

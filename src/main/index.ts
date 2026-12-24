@@ -12,6 +12,8 @@ import { Repository } from './services/repository'
 registerSchemes()
 app.enableSandbox()
 app.commandLine.appendSwitch('disable-background-networking')
+// Windows voices work as they are; Linux ones come through speech-dispatcher when it is installed.
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-speech-dispatcher')
 
 // Lets tests and portable installs keep their data elsewhere.
 const dataDir = process.env['KUNDRIVA_DATA_DIR']
@@ -22,13 +24,20 @@ let window: BrowserWindow | null = null
 
 function createWindow(): BrowserWindow {
   const win = new BrowserWindow({
-    width: 1240, height: 820, minWidth: 900, minHeight: 620, show: false, backgroundColor: '#fbf7f0', title: 'Kundriva',
+    width: 1240, height: 820, minWidth: 900, minHeight: 620, show: false, backgroundColor: '#040a14', title: 'Kundriva',
+    frame: false, // The page draws its own title bar and window buttons.
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true, nodeIntegration: false, sandbox: true, webSecurity: true, webviewTag: false, spellcheck: false, devTools: !app.isPackaged,
     },
   })
   lockNavigation(win.webContents)
+  // Without the standard menu these shortcuts would be missing while developing.
+  if (devUrl) win.webContents.on('before-input-event', (_e, i) => {
+    if (i.type !== 'keyDown') return
+    if (i.key === 'F12') win.webContents.toggleDevTools()
+    else if (i.key === 'F5') win.webContents.reload()
+  })
   win.once('ready-to-show', () => win.show())
   win.on('closed', () => (window = null))
   void win.loadURL(devUrl ?? `${APP_ORIGIN}/`)
@@ -53,6 +62,12 @@ function start(): void {
       await defaultSession().clearStorageData()
       await defaultSession().clearCache()
     },
+    window: {
+      maximized: () => window?.isMaximized() ?? false,
+      minimize: () => window?.minimize(),
+      toggleMaximize: () => { if (window?.isMaximized()) window.unmaximize(); else window?.maximize() },
+      close: () => window?.close(),
+    },
     dialogs: {
       open: async (title, filters) => (await dialog.showOpenDialog(window!, { title, filters, properties: ['openFile'] })).filePaths[0] ?? null,
       save: async (title, defaultPath, filters) => (await dialog.showSaveDialog(window!, { title, defaultPath, filters })).filePath || null,
@@ -65,9 +80,9 @@ function start(): void {
     return window !== null && e.sender === window.webContents && f !== null && f === window.webContents.mainFrame && (f.url === origin || f.url.startsWith(`${origin}/`))
   })
 
-  lockDown(defaultSession(), devUrl)
+  lockDown(defaultSession(), devUrl, () => new Repository(holder).getSettings().listen !== 'off')
   serveRenderer(join(import.meta.dirname, '../renderer'))
-  if (app.isPackaged) Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null)
+  Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }]) : null)
   window = createWindow()
 
   window.webContents.once('did-finish-load', () => {

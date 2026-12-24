@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { listPackage } from '@electron/asar'
 import { chromium } from '@playwright/test'
 
@@ -18,7 +18,7 @@ if (stray.length || natives.length !== 1) {
 }
 const dir = mkdtempSync(join(tmpdir(), 'kundriva-smoke-'))
 const port = 9300 + Math.floor(Math.random() * 500)
-const child = spawn(exe, [`--remote-debugging-port=${port}`, ...extra], { env: { ...process.env, KUNDRIVA_DATA_DIR: dir }, stdio: 'inherit' })
+const child = spawn(exe, [`--remote-debugging-port=${port}`, '--disable-speech-synthesis-api', '--mute-audio', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${resolve('tests/fixtures/speech/open-panchang.wav')}`, ...extra], { env: { ...process.env, KUNDRIVA_DATA_DIR: dir }, stdio: 'inherit' })
 let code = 1
 try {
   let browser
@@ -28,6 +28,7 @@ try {
   }
   if (!browser) throw new Error('The application did not start')
   const page = browser.contexts()[0].pages()[0]
+  await page.getByRole('button', { name: 'Enter', exact: true }).click({ timeout: 20_000 })
   await page.getByRole('navigation', { name: 'Main' }).waitFor({ timeout: 20_000 })
   const result = await page.evaluate(async () => {
     const api = window.kundriva
@@ -42,6 +43,10 @@ try {
   })
   console.log(result)
   if (Math.abs(result.ascendant - 37.73) > 0.05 || result.remedies !== 9 || result.place !== 'Pune, Maharashtra, India' || result.pdfBytes < 20_000 || result.online || !existsSync(join(dir, 'kundriva.db'))) throw new Error('Unexpected result')
+  await page.getByRole('button', { name: 'Mute voice', exact: true }).click()
+  await page.getByRole('button', { name: 'Give a command' }).click()
+  await page.getByRole('heading', { name: 'Panchang', level: 1 }).waitFor({ timeout: 20_000 })
+  console.log('Voice command understood.')
   await browser.close()
   console.log('Packaged application works.')
   code = 0

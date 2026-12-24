@@ -1,21 +1,30 @@
-import { Component, lazy, Suspense, useEffect, type ComponentType, type ReactNode } from 'react'
-import { BookOpen, CalendarDays, FileText, HeartHandshake, Hourglass, LayoutDashboard, Orbit, Plus, RotateCw, Settings as Cog, Users, X } from 'lucide-react'
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { X } from 'lucide-react'
+import { toLocal } from '@engine/astro/time'
 import { AppBar } from './components/AppBar'
+import { Caption, CommandHelp } from './components/Assistant'
+import { Boot } from './components/Boot'
+import { Backdrop } from './components/Backdrop'
+import { OrbitMenu } from './components/OrbitMenu'
+import { StatusBar } from './components/StatusBar'
+import { TitleBar } from './components/TitleBar'
 import { Button, ErrorNote, Loading } from './components/ui'
-import { useApp, type Route } from './lib/store'
+import { askForCommand, syncListening } from './lib/listen'
+import { SCREEN_NAMES, useApp, type Route } from './lib/store'
+import { chime, greeting, say, spokenNotice, useVoice, wakeSound } from './lib/voice'
 
-const NAV: { id: Route; label: string; icon: ComponentType<{ size?: number; 'aria-hidden'?: boolean }>; page: ComponentType }[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, page: lazy(() => import('./pages/Dashboard')) },
-  { id: 'generate', label: 'Generate Kundali', icon: Plus, page: lazy(() => import('./pages/Generate')) },
-  { id: 'matching', label: 'Kundali Matching', icon: HeartHandshake, page: lazy(() => import('./pages/Matching')) },
-  { id: 'lalkitab', label: 'Lal Kitab', icon: BookOpen, page: lazy(() => import('./pages/LalKitab')) },
-  { id: 'vedic', label: 'Vedic Astrology', icon: Orbit, page: lazy(() => import('./pages/Vedic')) },
-  { id: 'panchang', label: 'Panchang', icon: CalendarDays, page: lazy(() => import('./pages/Panchang')) },
-  { id: 'dasha', label: 'Dasha', icon: Hourglass, page: lazy(() => import('./pages/Dasha')) },
-  { id: 'varshphal', label: 'Varshphal', icon: RotateCw, page: lazy(() => import('./pages/Varshphal')) },
-  { id: 'profiles', label: 'Saved Profiles', icon: Users, page: lazy(() => import('./pages/Profiles')) },
-  { id: 'reports', label: 'Reports', icon: FileText, page: lazy(() => import('./pages/Reports')) },
-  { id: 'settings', label: 'Settings', icon: Cog, page: lazy(() => import('./pages/Settings')) },
+const NAV: { id: Route; label: string; page: ComponentType }[] = [
+  { id: 'dashboard', label: SCREEN_NAMES.dashboard, page: lazy(() => import('./pages/Dashboard')) },
+  { id: 'generate', label: SCREEN_NAMES.generate, page: lazy(() => import('./pages/Generate')) },
+  { id: 'matching', label: SCREEN_NAMES.matching, page: lazy(() => import('./pages/Matching')) },
+  { id: 'lalkitab', label: SCREEN_NAMES.lalkitab, page: lazy(() => import('./pages/LalKitab')) },
+  { id: 'vedic', label: SCREEN_NAMES.vedic, page: lazy(() => import('./pages/Vedic')) },
+  { id: 'panchang', label: SCREEN_NAMES.panchang, page: lazy(() => import('./pages/Panchang')) },
+  { id: 'dasha', label: SCREEN_NAMES.dasha, page: lazy(() => import('./pages/Dasha')) },
+  { id: 'varshphal', label: SCREEN_NAMES.varshphal, page: lazy(() => import('./pages/Varshphal')) },
+  { id: 'profiles', label: SCREEN_NAMES.profiles, page: lazy(() => import('./pages/Profiles')) },
+  { id: 'reports', label: SCREEN_NAMES.reports, page: lazy(() => import('./pages/Reports')) },
+  { id: 'settings', label: SCREEN_NAMES.settings, page: lazy(() => import('./pages/Settings')) },
 ]
 
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -28,46 +37,87 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
 
 function useTheme() {
   const theme = useApp((s) => s.settings.theme)
+  const [isDark, setIsDark] = useState(true)
   useEffect(() => {
     const dark = matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => { document.documentElement.dataset['theme'] = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme }
+    const apply = () => { const now = theme === 'system' ? (dark.matches ? 'dark' : 'light') : theme; document.documentElement.dataset['theme'] = now; setIsDark(now === 'dark') }
     apply()
     dark.addEventListener('change', apply)
     return () => dark.removeEventListener('change', apply)
   }, [theme])
+  return isDark
+}
+
+/** Greets once, names each screen as it opens and reads notices aloud. */
+function useNarration(entered: boolean) {
+  const { route, editing, toasts, settings } = useApp()
+  const label = route === 'generate' && editing ? `Edit ${editing.name}` : NAV.find((n) => n.id === route)!.label
+  const seen = useRef<string | null>(null)
+  const place = `${route}:${editing?.id ?? ''}`
+  useEffect(() => {
+    if (!entered || seen.current === place) return
+    const first = seen.current === null
+    seen.current = place
+    useVoice.setState({ summary: label })
+    if (first) say(`${greeting(toLocal(Date.now(), settings.place.timezone).hour)}. Kundriva is ready.`, 'screen')
+    else { void chime('tick'); say(label, 'screen') }
+  }, [entered, place, label, settings.place.timezone])
+  const last = toasts.at(-1)
+  const heard = useRef(0)
+  useEffect(() => { if (last && last.id > heard.current) { heard.current = last.id; say(`${last.tone === 'error' ? 'Attention. ' : ''}${spokenNotice(last.text)}`) } }, [last])
+}
+
+/** Hands-free listening follows the setting; Ctrl+J asks for one command. */
+function useCommands(entered: boolean) {
+  const { profiles, settings: { listen } } = useApp()
+  useEffect(() => { if (entered) void syncListening() }, [entered, listen, profiles])
+  useEffect(() => {
+    if (!entered || listen === 'off') return
+    const onKey = (e: KeyboardEvent) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && !e.repeat && e.key.toLowerCase() === 'j') { e.preventDefault(); void askForCommand() } }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [entered, listen])
 }
 
 export function App() {
-  const { route, editing, go, load, ready, toasts, dismiss, attempt } = useApp()
-  useTheme()
+  const { route, editing, load, ready, toasts, dismiss, attempt } = useApp()
+  const dark = useTheme()
+  const sounds = useApp((s) => s.ready && s.settings.sounds)
+  useEffect(() => { if (sounds) void wakeSound() }, [sounds])
   useEffect(() => { void attempt(load) }, [attempt, load])
-  const slim = useApp((s) => s.settings.navCollapsed)
+  const compact = useApp((s) => s.settings.navCollapsed)
+  const startScreen = useApp((s) => s.settings.startScreen)
+  const [started, setStarted] = useState(false)
+  const entered = ready && (started || !startScreen)
+  // Turning the start-up screen on in Settings applies from the next start.
+  useEffect(() => { if (entered) setStarted(true) }, [entered])
+  useNarration(entered)
+  useCommands(entered)
   const Page = NAV.find((n) => n.id === route)!.page
   return (
-    <div className={`grid h-full grid-rows-[auto_minmax(0,1fr)] ${slim ? 'grid-cols-[60px_minmax(0,1fr)]' : 'grid-cols-[218px_minmax(0,1fr)]'}`}>
+    <div className={`flex h-full flex-col ${entered ? 'scrim' : ''}`}>
+      <Backdrop dark={dark} />
+      <TitleBar />
+      <div className="min-h-0 flex-1">{entered ? shell() : <Boot onEnter={() => { void chime('start'); setStarted(true) }} />}</div>
+    </div>
+  )
+  function shell() { return (
+    <div className={`shell relative flex h-full flex-col ${compact ? 'shell-compact' : ''}`}>
       <AppBar screens={NAV} />
-      <nav aria-label="Main" className={`overflow-y-auto bg-rail py-4 text-rail-ink ${slim ? 'px-2' : 'px-3'}`}>
-        <ul className="space-y-0.5">
-          {NAV.map(({ id, label, icon: Icon }) => (
-            <li key={id}>
-              <button type="button" aria-current={route === id ? 'page' : undefined} aria-label={slim ? label : undefined} title={slim ? label : undefined} onClick={() => go(id)}
-                className={`flex w-full items-center gap-3 rounded-md py-2 text-left text-sm transition ${slim ? 'justify-center' : 'px-3'} ${route === id ? 'bg-white/10 font-semibold text-rail-active' : 'hover:bg-white/5'}`}>
-                <Icon size={17} aria-hidden />{!slim && label}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <main className="overflow-y-auto"><div className="mx-auto max-w-6xl px-8 py-8">
-        {ready ? <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading label="Opening" />}><Page /></Suspense></Boundary> : <Loading label="Opening your data" />}
+      <OrbitMenu compact={compact} />
+      <main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto max-w-6xl px-8 pt-6">
+        <Boundary key={`${route}:${editing?.id ?? ''}`}><Suspense fallback={<Loading label="Opening" />}><div className="screen-in"><Page /></div></Suspense></Boundary>
       </div></main>
-      <div aria-live="polite" className="fixed right-5 bottom-5 z-10 w-96 space-y-2">
+      <StatusBar />
+      <Caption />
+      <CommandHelp />
+      <div aria-live="polite" className="over-orbit fixed right-5 z-10 w-96 space-y-2">
         {toasts.map((t) => (
-          <div key={t.id} role={t.tone === 'error' ? 'alert' : undefined} className={`flex items-start justify-between gap-3 rounded-lg border bg-panel p-3 text-sm shadow-lg ${t.tone === 'error' ? 'border-accent' : 'border-line'}`}>
+          <div key={t.id} role={t.tone === 'error' ? 'alert' : undefined} className={`flex items-start justify-between gap-3 bevel border bg-panel p-3 text-sm shadow-lg ${t.tone === 'error' ? 'border-danger' : 'border-accent'}`}>
             <span className="min-w-0 break-words">{t.text}</span><Button variant="quiet" className="-m-1 px-1.5" aria-label="Dismiss" onClick={() => dismiss(t.id)}><X size={15} aria-hidden /></Button>
           </div>
         ))}
       </div>
     </div>
-  )
+  ) }
 }

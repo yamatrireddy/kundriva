@@ -31,6 +31,8 @@ export interface Deps {
     open(title: string, filters: FileFilter[]): Promise<string | null>
     save(title: string, name: string, filters: FileFilter[]): Promise<string | null>
   }
+  /** The frameless window, driven by the title bar drawn in the page. */
+  window: { maximized(): boolean; minimize(): void; toggleMaximize(): void; close(): void }
   /** Clears anything the browser layer kept on disk. */
   clearBrowserData: () => Promise<void>
   version: string
@@ -179,6 +181,9 @@ export function createHandlers(deps: Deps) {
     },
     'app:integrity': async () => ({ problems: integrityProblems(deps.holder.db) }),
 
+    'window:state': async () => ({ maximized: deps.window.maximized() }),
+    'window:control': async (i) => { deps.window[i.action]() },
+
     'profiles:list': async (i) => repo.listProfiles(i.query),
     'profiles:get': async (i) => repo.getProfile(i.id),
     'profiles:create': async (i) => repo.insertProfile(i),
@@ -199,6 +204,12 @@ export function createHandlers(deps: Deps) {
     },
     'matching:list': async () => repo.listMatches(),
     'matching:delete': async (i) => repo.deleteMatch(i.id),
+
+    /** Live positions for the default place. Not stored, because they are out of date within minutes. */
+    'sky:now': async (): Promise<RawChart> => {
+      const s = repo.getSettings()
+      return deps.calc('sky', { utc: Date.now(), loc: { latitude: s.place.latitude, longitude: s.place.longitude }, cfg: calcConfig(s) })
+    },
 
     'panchang:day': async (i): Promise<Panchang> => {
       const cfg = panchangConfig(repo.getSettings())

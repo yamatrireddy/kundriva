@@ -43,7 +43,7 @@ test('deleting all data needs the typed confirmation', async ({ run: { page, dir
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByLabel('Type DELETE to confirm').fill('DELETE')
   await page.getByRole('button', { name: 'Delete everything' }).click()
-  await expect(page.getByText('All local data was deleted.')).toBeVisible()
+  await expect(page.locator('[aria-live]').getByText('All local data was deleted.')).toBeVisible()
   await nav(page, 'Saved Profiles')
   await expect(page.getByText('No profiles yet')).toBeVisible()
   expect(readFileSync(join(dir, 'data', 'kundriva.db')).includes('Meera')).toBe(false)

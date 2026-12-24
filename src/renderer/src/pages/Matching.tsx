@@ -1,12 +1,17 @@
+import { Gauge } from '../components/SkyDial'
 import { useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import type { ProfileInput } from '@shared/contracts'
 import { BirthFields, useBirthForm } from '../components/BirthFields'
 import { NEW_PERSON, ProfileSelect, ReportButton } from '../components/ProfileGate'
+import { Plain } from '../components/Plain'
 import { Badge, Button, Field, Input, PageHeader, Panel, Table } from '../components/ui'
 import { call, type Outputs } from '../lib/api'
 import { when } from '../lib/format'
+import { enterNext } from '../lib/enterNext'
 import { useApp } from '../lib/store'
+import { matchLine } from '../lib/plain'
+import { say, useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 import { Findings } from './Vedic'
 
@@ -19,6 +24,8 @@ export default function Matching() {
   const brideForm = useBirthForm({ ...blank, gender: 'female' })
   const [view, setView] = useState<Outputs['matching:run'] | null>(null)
   const [busy, setBusy] = useState(false)
+  const plain = view && matchLine(view.groom.name, view.bride.name, view.result.total)
+  useAnnounce(plain)
   const saved = useQuery('matches', () => call('matching:list'))
   const run = async (groomId: string, brideId: string) => {
     setBusy(true)
@@ -31,7 +38,7 @@ export default function Matching() {
     const read = async (form: UseFormReturn<ProfileInput>) => { let data: ProfileInput | null = null; await form.handleSubmit((d) => { data = d })(); return data as ProfileInput | null }
     const newBride = bride === NEW_PERSON ? await read(brideForm) : undefined
     const newGroom = groom === NEW_PERSON ? await read(groomForm) : undefined
-    if (newGroom === null || newBride === null) return
+    if (newGroom === null || newBride === null) { say(`The ${[newGroom === null && 'groom', newBride === null && 'bride'].filter(Boolean).join(' and ')} details need attention.`); return }
     setBusy(true)
     const ids = await attempt(async () => {
       const save = async (data: ProfileInput, form: UseFormReturn<ProfileInput>, set: (id: string) => void) => {
@@ -50,7 +57,7 @@ export default function Matching() {
   return (
     <>
       <PageHeader title="Kundali Matching" lead="Ashtakoota Guna Milan from the Vedic Moon signs and nakshatras, scored out of 36.">{view && <ReportButton input={{ kind: 'matching', matchId: view.id }} />}</PageHeader>
-      <form noValidate className="mb-6" onSubmit={(e) => { e.preventDefault(); void submit() }}>
+      <form noValidate className="mb-6" onKeyDown={enterNext} onSubmit={(e) => { e.preventDefault(); void submit() }}>
         <div className="grid items-start gap-5 lg:grid-cols-2">
           <Person label="Groom" value={groom} onChange={setGroom} form={groomForm} />
           <Person label="Bride" value={bride} onChange={setBride} form={brideForm} />
@@ -62,7 +69,8 @@ export default function Matching() {
       </form>
       {view && (
         <div className="mb-8 space-y-5">
-          <Panel><div className="flex flex-wrap items-center gap-x-6 gap-y-2"><p className="font-display text-5xl text-accent tabular-nums">{view.result.total}<span className="text-xl text-muted"> / 36</span></p><div><p className="text-lg font-medium">{view.result.verdict}</p><p className="text-muted">{view.groom.name} and {view.bride.name}</p></div></div></Panel>
+          <Plain text={plain} />
+          <Panel><div className="flex flex-wrap items-center gap-x-6 gap-y-2"><Gauge value={view.result.total} max={36}><p className="glow font-display text-3xl leading-none text-accent tabular-nums">{view.result.total}<span className="mt-1 block text-sm text-muted">of 36</span></p></Gauge><div><p className="text-lg font-medium">{view.result.verdict}</p><p className="text-muted">{view.groom.name} and {view.bride.name}</p></div></div></Panel>
           <Panel title="Eight kootas"><Table numeric={[4]} head={['Koota', 'Concerns', 'Groom', 'Bride', 'Points']} rows={view.result.kootas.map((k) => ({ key: k.id, cells: [<b>{k.name}</b>, k.about, k.groom, k.bride, <>{k.score} / {k.max} {k.score === 0 && <Badge tone="warn">dosha</Badge>}</>] }))} />
             {view.result.notes.map((n) => <p key={n} className="mt-3 text-sm">{n} The score is unchanged.</p>)}</Panel>
           <Panel title="Mangal Dosha"><p className="mb-3">{view.result.mangal.summary}</p><Findings presentTone="warn" list={[{ ...view.result.mangal.groom, id: 'g', name: view.groom.name }, { ...view.result.mangal.bride, id: 'b', name: view.bride.name }]} /></Panel>
@@ -76,7 +84,7 @@ export default function Matching() {
 function Person({ label, value, onChange, form }: { label: string; value: string; onChange: (id: string) => void; form: UseFormReturn<ProfileInput> }) {
   const { register, formState: { errors } } = form
   return (
-    <section aria-label={`${label} details`} className="rounded-lg border border-line bg-panel p-5">
+    <section aria-label={`${label} details`} className="hud p-5">
       <Field label={label}>{(p) => <ProfileSelect id={p.id} label={label} value={value} onChange={onChange} allowNew />}</Field>
       {value === NEW_PERSON && (
         <div className="mt-4">

@@ -8,8 +8,9 @@ test('every screen works from birth details to matching', async ({ run }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  const shot = async (n: string) => { if (shots) await page.screenshot({ path: join(shots, `${n}.png`) }) }
+  const shot = async (n: string) => { if (shots) await page.screenshot({ path: join(shots, `${n}.png`), animations: 'disabled' }) }
 
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await nav(page, 'Generate Kundali')
   await page.getByRole('button', { name: 'Save and generate' }).click()
   await expect(page.getByText('Enter a name')).toBeVisible()
@@ -42,7 +43,8 @@ test('every screen works from birth details to matching', async ({ run }) => {
 
   await nav(page, 'Panchang')
   await page.getByLabel('Date', { exact: true }).fill('2024-11-01')
-  await expect(page.getByText('Amavasya')).toBeVisible()
+  await expect(page.getByText('Amavasya', { exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'In simple words' })).toContainText('the new moon day, called Amavasya')
   await shot('panchang')
   await page.getByRole('button', { name: 'Month', exact: true }).click()
   await expect(page.getByRole('button', { name: /^15\s*Purnima|^15/ })).toBeVisible()
@@ -57,14 +59,18 @@ test('every screen works from birth details to matching', async ({ run }) => {
 
   await nav(page, 'Dashboard')
   await expect(page.getByText('Recent profiles')).toBeVisible()
+  await expect(page.getByRole('img', { name: /^The sky now\. Rising \w+ \d+°\. Surya \w+ \d+°, Chandra / })).toBeVisible()
   await shot('dashboard')
   await nav(page, 'Settings')
-  await page.getByLabel('Theme', { exact: true }).selectOption('dark')
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await shot('settings-dark')
+  await page.getByLabel('Theme', { exact: true }).selectOption('light')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await shot('settings-light')
   await page.getByLabel('Chart style').selectOption('south')
   await nav(page, 'Vedic Astrology')
   await expect(page.getByText('Rashi chart (D1)')).toBeVisible()
-  await shot('vedic-south-dark')
+  await shot('vedic-south-light')
+  await nav(page, 'Dashboard')
+  await expect(page.getByRole('img', { name: /^The sky now/ })).toBeVisible()
+  await shot('dashboard-light')
   expect(errors).toEqual([])
 })

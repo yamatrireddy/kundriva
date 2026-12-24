@@ -1,10 +1,12 @@
 import { GRAHA_NAMES } from '@engine/names'
 import type { LalKitabPlanet } from '@engine/lalkitab'
 import { ChartView } from '../components/ChartView'
+import { Plain } from '../components/Plain'
 import { ProfileGate, ReportButton } from '../components/ProfileGate'
 import { Badge, ErrorNote, Loading, Panel, Table } from '../components/ui'
 import { call, type Outputs } from '../lib/api'
 import { useApp } from '../lib/store'
+import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
 
 const STATUS = { exalted: 'exalted', debilitated: 'debilitated', own: 'own house', pakka: 'fixed house' }
@@ -19,10 +21,14 @@ export default function LalKitab() {
 
 function Load({ profileId, stamp }: { profileId: string; stamp: string }) {
   const q = useQuery(profileId + stamp, () => call('lalkitab:get', { profileId }))
+  const debts = q.data?.analysis.debts
+  const plain = debts ? `Lal Kitab reads the chart by houses and suggests small remedies. ${debts.length ? `This chart shows ${debts.length === 1 ? 'one planetary debt, or rin' : `${debts.length} planetary debts, or rin`}: ${debts.map((d) => d.name).join(', ')}.` : 'This chart shows no planetary debt, or rin.'}` : null
+  useAnnounce(plain)
   if (q.error) return <ErrorNote text={q.error} retry={q.reload} />
   if (!q.data) return <Loading />
   return (
     <>
+      <Plain text={plain} className="mb-5" />
       <LalKitabView analysis={q.data.analysis} placements={q.data.placements} caption="Lal Kitab Kundali" />
       <Panel title="Planetary debts (Rin)" className="mt-5">
         {q.data.analysis.debts.length === 0 && <p>No planetary debt is indicated.</p>}

@@ -35,6 +35,7 @@ beforeEach(() => {
   backup = new BackupService(holder, join(dir, 'backups'))
   h = createHandlers({
     holder, backup, calc: inlineCalculator, placesFile: 'resources/places.tsv.br', version: 'test', clearBrowserData: async () => {},
+    window: { maximized: () => false, minimize() {}, toggleMaximize() {}, close() {} },
     renderPdf: async (x) => ((html = x), Buffer.from('%PDF-test')),
     dialogs: { open: async () => openPath, save: async () => savePath },
   })

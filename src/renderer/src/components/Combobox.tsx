@@ -1,15 +1,18 @@
 import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
+import { Anchored } from './Popover'
 import { Input } from './ui'
 
 export interface Option { key: string; label: string; detail?: string }
 
 /** Text box with a list of suggestions, following the WAI-ARIA combobox pattern. */
-export function Combobox({ text, onText, options, onPick, onCancel, empty, className, inputRef, ...input }: {
+export function Combobox({ text, onText, options, onPick, onCancel, empty, busy, className, inputRef, ...input }: {
   text: string; onText: (t: string) => void; options: Option[]; onPick: (index: number) => void
   /** Escape was pressed. */
   onCancel?: () => void
   /** Shown while the list is open without options. */
   empty?: ReactNode
+  /** Results are on their way: Enter waits for them. */
+  busy?: boolean
   className?: string; inputRef?: Ref<HTMLInputElement>
   id?: string; placeholder?: string; 'aria-label'?: string; 'aria-invalid'?: true; 'aria-describedby'?: string
 }) {
@@ -24,7 +27,8 @@ export function Combobox({ text, onText, options, onPick, onCancel, empty, class
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.nativeEvent.isComposing) return
     if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); setOpen(false); onCancel?.() }
-    else if (e.key === 'Enter' && shown) { e.preventDefault(); pick(at) }
+    else if (e.key === 'Enter' && open && busy) e.preventDefault()
+    else if (e.key === 'Enter' && shown && !e.ctrlKey && !e.metaKey) { e.preventDefault(); pick(at) }
     else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && options.length) {
       e.preventDefault()
       if (!open) setOpen(true)
@@ -32,21 +36,18 @@ export function Combobox({ text, onText, options, onPick, onCancel, empty, class
     }
   }
   return (
-    <div className="relative">
-      <Input {...input} ref={inputRef} className={className} value={text} autoComplete="off" role="combobox" aria-expanded={shown} aria-autocomplete="list" aria-controls={listId}
-        aria-activedescendant={shown ? `${listId}-${at}` : undefined} onKeyDown={onKeyDown} onBlur={() => setOpen(false)} onChange={(e) => { setActive(0); setOpen(true); onText(e.target.value) }} />
-      {/* Keeps focus in the text box, so a click is not lost to the blur handler. */}
-      <div className={`absolute inset-x-0 z-20 mt-1 max-h-72 overflow-y-auto rounded-md border border-line bg-panel text-ink shadow-lg ${open && (shown || empty) ? '' : 'hidden'}`} onMouseDown={(e) => e.preventDefault()}>
-        <ul ref={list} id={listId} role="listbox" aria-label={input['aria-label'] ?? 'Suggestions'}>
-          {shown && options.map((o, i) => (
-            <li key={o.key} id={`${listId}-${i}`} role="option" aria-selected={i === at} onClick={() => pick(i)} onMouseMove={() => i !== at && setActive(i)}
-              className={`cursor-pointer px-3 py-1.5 leading-snug ${i === at ? 'bg-accent-soft' : ''}`}>
+    <Anchored open={open && (shown || !!empty)} onClose={() => setOpen(false)} className="max-h-72 overflow-y-auto" onMouseDown={(e) => e.preventDefault() /* Keeps focus in the text box, so a click is not lost to the blur handler. */}
+      trigger={<Input {...input} ref={inputRef} className={className} value={text} autoComplete="off" role="combobox" aria-expanded={shown} aria-autocomplete="list" aria-controls={shown ? listId : undefined}
+        aria-activedescendant={shown ? `${listId}-${at}` : undefined} onKeyDown={onKeyDown} onBlur={() => setOpen(false)} onChange={(e) => { setActive(0); setOpen(true); onText(e.target.value) }} />}>
+      {shown ? (
+        <ul ref={list} id={listId} role="listbox" aria-label={input['aria-label'] ?? 'Suggestions'} className="py-1">
+          {options.map((o, i) => (
+            <li key={o.key} id={`${listId}-${i}`} role="option" aria-selected={i === at} onClick={() => pick(i)} onMouseMove={() => i !== at && setActive(i)} className="pop-item block! leading-snug">
               <span className="block font-medium">{o.label}</span>{o.detail && <span className="block text-sm text-muted">{o.detail}</span>}
             </li>
           ))}
         </ul>
-        {open && !shown && <div className="px-3 py-2 text-sm text-muted" role="status">{empty}</div>}
-      </div>
-    </div>
+      ) : <div className="px-3 py-2 text-sm text-muted" role="status">{empty}</div>}
+    </Anchored>
   )
 }

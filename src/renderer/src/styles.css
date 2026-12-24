@@ -1,29 +1,194 @@
 @import 'tailwindcss';
 
 :root {
-  --paper: #fbf7f0; --panel: #ffffff; --rail: #2b1a35; --rail-ink: #e9dff0; --rail-active: #f0b352;
-  --ink: #241a2e; --muted: #6a5f73; --line: #e6dccd; --accent: #a32a22; --accent-ink: #ffffff; --accent-soft: #f8e7e0;
-  --gold: #8f5f14; --good: #21683f; --good-soft: #e2f1e6; --warn: #8a4b06; --warn-soft: #fbeed3;
+  --paper: #edf3f7; --panel: #ffffff; --rail: #071722; --rail-ink: #bcd8e5; --rail-active: #5fdcff;
+  --ink: #0b2230; --muted: #48636f; --line: #c3d7e1; --accent: #00678a; --accent-ink: #ffffff; --accent-soft: #dcf0f8; --field: #f2f9fc;
+  --gold: #855600; --hot: #b5431a; --scene: 0; --danger: #ab2a22; --danger-soft: #fbe7e5; --good: #17663f; --good-soft: #ddf2e6; --warn: #824700; --warn-soft: #fcefd5;
+  --grid: rgb(0 103 138 / 0.06); --halo: rgb(0 150 200 / 0.1); --glow: transparent;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --paper: #17111d; --panel: #211929; --rail: #110c16; --rail-ink: #d9cde2; --rail-active: #f0b352;
-  --ink: #f1eaf5; --muted: #b0a3bb; --line: #3a2e45; --accent: #f0907f; --accent-ink: #2a0d09; --accent-soft: #43231f;
-  --gold: #e3b15f; --good: #8fd3a8; --good-soft: #1d3627; --warn: #f0c27a; --warn-soft: #3d2d12;
+  --paper: #040a14; --panel: #071321; --rail: #040c17; --rail-ink: #b6d5e3; --rail-active: #5fdcff;
+  --ink: #def2fa; --muted: #8db0c0; --line: #1d4058; --accent: #4fd6ff; --accent-ink: #03131b; --accent-soft: #0d3042; --field: #0c1f2d;
+  --gold: #ffb066; --hot: #ff7a45; --scene: 1; --danger: #ff8f84; --danger-soft: #38171a; --good: #7fe3b0; --good-soft: #0e3328; --warn: #ffc56e; --warn-soft: #38280f;
+  --grid: rgb(79 214 255 / 0.045); --halo: rgb(30 140 190 / 0.2); --glow: rgb(79 214 255 / 0.45);
   color-scheme: dark;
 }
 @theme inline {
   --color-paper: var(--paper); --color-panel: var(--panel); --color-rail: var(--rail); --color-rail-ink: var(--rail-ink); --color-rail-active: var(--rail-active);
   --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-soft: var(--accent-soft);
-  --color-gold: var(--gold); --color-good: var(--good); --color-good-soft: var(--good-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
+  --color-gold: var(--gold); --color-hot: var(--hot); --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
+  --color-good: var(--good); --color-good-soft: var(--good-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
   --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans', Ubuntu, system-ui, sans-serif;
-  --font-display: Georgia, 'Noto Serif', 'DejaVu Serif', serif;
+  /* Ships with Windows; Linux falls back to a similar technical face. */
+  --font-display: Bahnschrift, 'DIN Alternate', Ubuntu, 'Noto Sans', system-ui, sans-serif;
+  --radius-md: 3px; --radius-lg: 4px;
 }
 @layer base {
   html, body, #root { height: 100%; }
-  body { @apply bg-paper text-ink font-sans text-[15px] leading-relaxed; }
+  body {
+    @apply text-ink font-sans text-[15px] leading-relaxed;
+    background:
+      radial-gradient(ellipse 70% 55% at 55% 0%, var(--halo), transparent),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+      var(--paper);
+  }
   h1, h2, h3 { @apply font-display text-balance; }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button:not(:disabled), select, summary { cursor: pointer; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent; }
+  input[type='number'] { appearance: textfield; }
+  input[type='number']::-webkit-inner-spin-button { appearance: none; }
+  input[type='search']::-webkit-search-cancel-button { appearance: none; width: 12px; height: 12px; cursor: pointer; background: linear-gradient(45deg, transparent 44%, var(--accent) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--accent) 44% 56%, transparent 56%); }
+  summary::marker { color: var(--accent); }
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+@layer components {
+  /* Animated background. Only transforms and opacity change in the wheels, so the graphics card does the work. */
+  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+  .scene-wheel {
+    position: absolute; left: 50%; top: 46%; width: max(94vw, 142vh); aspect-ratio: 1; translate: -50% -50%; will-change: transform;
+    fill: none; stroke: currentColor; color: var(--accent); opacity: calc(0.16 + var(--scene) * 0.3);
+  }
+  .sky-turn { color: color-mix(in srgb, var(--accent) 60%, var(--ink)); animation: spin 420s linear infinite; }
+  .chakra-turn { animation: spin 260s linear infinite reverse; }
+  .lotus-turn { color: var(--gold); opacity: calc(0.12 + var(--scene) * 0.16); animation: spin 180s linear infinite; }
+  .aurora { position: absolute; width: 90vw; height: 80vh; will-change: transform; }
+  .aurora-a { left: -20vw; top: -25vh; background: radial-gradient(closest-side, rgb(30 120 190 / 0.42), transparent); animation: drift 46s ease-in-out infinite alternate; }
+  .aurora-b { right: -25vw; bottom: -25vh; background: radial-gradient(closest-side, rgb(110 60 190 / 0.38), transparent); animation: drift 58s ease-in-out infinite alternate-reverse; }
+  .scrim { background: color-mix(in srgb, var(--paper) calc(var(--scene) * 30%), transparent); }
+  .table-wrap, .chart-glass { background: color-mix(in srgb, var(--panel) 84%, transparent); }
+  .hud .table-wrap { background: none; }
+  .plain { @apply flex items-start gap-3 px-4 py-3; border: 1px solid var(--line); border-left: 3px solid var(--hot); background: color-mix(in srgb, var(--panel) 86%, transparent); }
+  .drag { -webkit-app-region: drag; user-select: none; }
+  .no-drag { -webkit-app-region: no-drag; }
+  .win-button { @apply grid w-12 place-content-center transition; }
+  .win-button:hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+  .win-button:focus-visible { outline-offset: -3px; }
+  .win-close:hover { background: #c22f1d; color: #fff; }
+  .bevel { border-radius: 9px 0; corner-shape: bevel; }
+  .bevel-lg { border-radius: 16px 0; corner-shape: bevel; }
+  /* Glass panel: two cut corners and two lit brackets. Pop-ups open in the top layer, so it may be see-through. */
+  .hud { position: relative; border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); border-radius: 16px 0; corner-shape: bevel; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 40%), color-mix(in srgb, var(--panel) 86%, transparent); }
+  .hud-solid { background: var(--panel); }
+  .hud::before {
+    content: ''; position: absolute; inset: -1px; pointer-events: none;
+    --c: linear-gradient(var(--accent), var(--accent));
+    background: var(--c) 100% 0 / 22px 2px, var(--c) 100% 0 / 2px 22px, var(--c) 0 100% / 22px 2px, var(--c) 0 100% / 2px 22px, linear-gradient(var(--hot), var(--hot)) 24px 0 / 34px 2px;
+    background-repeat: no-repeat;
+  }
+  .hud-head { @apply mb-4 flex min-h-8 items-center gap-3; }
+  .hud-ticks { flex: 1; height: 7px; opacity: 0.4; background: repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 7px); mask: linear-gradient(90deg, #000, transparent); }
+  .status-ticks { opacity: 0.35; background: repeating-linear-gradient(90deg, var(--accent) 0 1px, transparent 1px 8px); }
+  .hud-table thead tr { background: var(--accent-soft); box-shadow: inset 0 -1px var(--accent); }
+  .hud-tab { @apply -mb-px border border-b-2 border-transparent px-4 py-2 font-display text-sm font-medium tracking-[0.03em] text-muted transition; border-radius: 9px 0 0; corner-shape: bevel; }
+  .hud-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .hud-tab-on, .hud-tab-on:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); border-bottom-color: var(--accent); background: var(--accent-soft); }
+  /* The page fades out before it reaches the menu, so nothing shows through the labels. The strip at the right keeps the scrollbar whole. */
+  .shell { --orbit: 138px; }
+  .shell-compact { --orbit: 108px; }
+  .shell > main {
+    padding-bottom: var(--orbit); scroll-padding: 24px 0 calc(var(--orbit) + 12px);
+    mask: linear-gradient(#000, #000) 100% 0 / 12px 100% no-repeat, linear-gradient(transparent, #000 22px, #000 calc(100% - var(--orbit) - 6px), transparent calc(100% - var(--orbit) + 34px));
+  }
+  .over-orbit { bottom: calc(var(--orbit) + 44px); }
+  .orbit { --sag: 26px; position: absolute; z-index: 5; left: 50%; bottom: 36px; width: min(100% - 40px, 1010px); height: calc(var(--orbit) - 16px); translate: -50%; pointer-events: none; }
+  .orbit button { pointer-events: auto; }
+  .orbit-line { position: absolute; inset: 40px 0 auto; width: 100%; height: var(--sag); overflow: visible; fill: none; stroke: var(--accent); opacity: 0.7; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent) 0 50% / 100% 60px; }
+  .orbit-slots { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); padding-top: 16px; }
+  .orbit-slots li { translate: 0 calc(var(--drop) * var(--sag)); animation: deploy 0.45s var(--late) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
+  .orbit-node { @apply relative flex w-full flex-col items-center gap-1 text-ink; }
+  .orbit-label { @apply font-display text-xs leading-[1.15] tracking-[0.02em]; text-align: center; text-shadow: 0 0 5px var(--paper), 0 0 5px var(--paper); }
+  .hex { position: relative; display: block; width: 48px; height: 48px; color: color-mix(in srgb, var(--accent) 82%, var(--ink)); transition: transform 0.18s ease-out; background: radial-gradient(closest-side, var(--paper) 62%, transparent); }
+  .hex svg { fill: none; stroke: currentColor; }
+  .hex-frame { fill: color-mix(in srgb, var(--accent) 9%, var(--panel)); stroke: color-mix(in srgb, var(--accent) 55%, transparent); transition: fill 0.18s, stroke 0.18s; }
+  .orbit-node:hover .hex, .orbit-node:focus-visible .hex { transform: translateY(-4px) scale(1.1); }
+  .orbit-node:hover .hex-frame, .orbit-node:focus-visible .hex-frame { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); }
+  .orbit-node:hover .orbit-label { color: var(--accent); }
+  .orbit-node[aria-current] .hex { color: var(--accent-ink); }
+  .orbit-node[aria-current] .hex-frame { fill: var(--accent); stroke: var(--accent); }
+  .orbit-node[aria-current] .hex > .spin-slow { stroke: var(--hot); }
+  .orbit-node[aria-current] .orbit-label { @apply font-semibold text-accent; }
+  .orbit-minor .hex { opacity: 0.75; }
+  /* Without labels, the name appears above the icon it belongs to. */
+  .orbit[data-compact] .orbit-node .orbit-label { position: absolute; bottom: calc(100% + 8px); padding: 4px 10px; white-space: nowrap; border: 1px solid var(--accent); border-radius: 7px 0; corner-shape: bevel; background: var(--panel); opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+  .orbit[data-compact] .orbit-node:is(:hover, :focus-visible) .orbit-label { opacity: 1; }
+  .orbit-core { position: absolute; left: 50%; top: 0; width: 14.28%; translate: -50%; }
+  .orbit-core > button:first-child { @apply flex w-full flex-col items-center gap-1 text-accent; }
+  .orbit-core > button:first-child:disabled { opacity: 0.6; }
+  .orbit-core > button > :first-child:not(svg) { border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 22%, var(--paper)), var(--paper) 88%, transparent); transition: transform 0.18s ease-out; }
+  .orbit-core > button:first-child:enabled:hover > :first-child { transform: scale(1.06); }
+  .orbit-core .orbit-label { white-space: nowrap; color: var(--ink); }
+  .orbit[data-compact] .orbit-core .orbit-label { position: absolute; opacity: 0; }
+  .orbit-moon { position: absolute; top: -4px; left: calc(50% + 34px); width: 28px; height: 28px; }
+  /* A single control that hovers over the scene. */
+  .hud-key { @apply inline-flex size-9 shrink-0 items-center justify-center text-accent transition; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 9px 0; corner-shape: bevel; background: color-mix(in srgb, var(--panel) 62%, transparent); }
+  .hud-key:hover, .hud-key[aria-expanded='true'] { border-color: var(--accent); background: var(--accent-soft); }
+  .search-slot .hud-control { border-radius: 9px 0; corner-shape: bevel; background-color: color-mix(in srgb, var(--field) 72%, transparent); border-color: color-mix(in srgb, var(--accent) 38%, transparent); background-size: 100% 1px, auto; }
+  /* Everything that floats: suggestions, calendar, clock and menus. */
+  .pop {
+    position: fixed; inset: auto; margin: 5px 0; padding: 0; min-width: anchor-size(width); color: var(--ink);
+    position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline; position-visibility: anchors-visible;
+  }
+  .pop-end { position-area: block-end span-inline-start; }
+  .pop, .hud-select::picker(select) { border: 1px solid var(--accent); border-radius: 12px 0; corner-shape: bevel; background: var(--panel); box-shadow: 0 14px 34px rgb(0 0 0 / 0.5), 0 0 18px -4px var(--glow); }
+  .pop-item { @apply flex w-full cursor-pointer items-center gap-2.5 px-3.5 py-1.5 text-left text-sm; border-left: 2px solid transparent; }
+  .pop-item:hover, .pop-item:focus, .pop-item[aria-selected='true'] { background: var(--accent-soft); border-left-color: var(--accent); outline: none; }
+  .cal-cell { @apply grid place-content-center border border-transparent tabular-nums; }
+  .cal-cell:hover { background: var(--accent-soft); }
+  .cal-cell[aria-current] { border-color: var(--hot); }
+  .cal-cell[aria-pressed='true'], .cal-cell[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .slot-button { @apply absolute inset-y-0 right-0 grid w-10 place-content-center text-accent; }
+  .slot-button:hover { background: var(--accent-soft); }
+  .hud-step { border: 1px solid var(--line); border-bottom-color: var(--accent); background: var(--field); }
+  .hud-step:enabled:hover { background: var(--accent-soft); }
+  .hud-step:disabled { opacity: 0.5; }
+  .dial-core { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 7%, transparent) 26%, transparent 60%); }
+  .hud-title { @apply font-display text-[15px] font-semibold tracking-[0.08em] text-accent uppercase; }
+  .glow { text-shadow: 0 0 14px var(--glow); }
+  .glow-box { box-shadow: 0 0 16px -3px var(--glow); }
+  .screen-in { animation: screen-in 0.28s ease-out; }
+  .spin-slow { animation: spin 90s linear infinite; will-change: transform; }
+  .spin-back { animation: spin 60s linear infinite reverse; will-change: transform; }
+  .spin-fast { animation: spin 5s linear infinite; }
+  .spin-fast-back { animation: spin 4s linear infinite reverse; }
+  .pulse { animation: pulse 0.9s ease-in-out infinite alternate; transform-origin: center; }
+  .wave { animation: wave 0.7s ease-in-out infinite alternate; }
+  .boot-line { animation: boot-line 0.35s ease-out backwards; }
+  .glow-core { filter: drop-shadow(0 0 22px var(--glow)); }
+  .hud-label { @apply mb-1.5 flex items-center gap-2 font-display text-sm tracking-[0.05em] text-muted; }
+  .hud-label::before { content: ''; width: 6px; height: 6px; border: 1px solid var(--accent); transform: rotate(45deg); transition: background 0.15s; }
+  div:focus-within > .hud-label { color: var(--accent); }
+  div:focus-within > .hud-label::before { background: var(--accent); }
+  /* Data-entry slot: tinted, lit along the base, with a line that sweeps in on focus. */
+  .hud-control {
+    border: 1px solid var(--line); border-bottom-color: var(--accent); border-radius: 0;
+    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat, var(--field);
+    transition: background-size 0.25s ease-out, border-color 0.15s, box-shadow 0.15s;
+  }
+  .hud-control:hover { border-color: var(--accent); }
+  .hud-control:focus { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); background-size: 100% 2px; box-shadow: 0 0 16px -4px var(--glow); }
+  .hud-control[aria-invalid] { border-color: var(--danger); }
+  /* The real select element with a drawn list, so keyboard, typing ahead and screen readers keep working. */
+  .hud-select, .hud-select::picker(select) { appearance: base-select; }
+  .hud-select { display: flex; align-items: center; gap: 0.75rem; min-height: 2.6rem; overflow: hidden; white-space: nowrap; }
+  .hud-select::picker-icon { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 auto; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.15s; }
+  .hud-select:open::picker-icon { transform: translateY(4px) rotate(225deg); }
+  .hud-select::picker(select) { margin: 5px 0; padding: 4px 0; max-height: 20rem; min-width: anchor-size(width); color: var(--ink); }
+  .hud-select option { padding: 6px 14px; min-height: 0; font-size: 14px; border-left: 2px solid transparent; }
+  .hud-select option:hover, .hud-select option:focus { background: var(--accent-soft); border-left-color: var(--accent); outline: none; }
+  .hud-select option:checked { color: var(--accent); font-weight: 600; }
+  .hud-select option:disabled { color: var(--muted); }
+  .hud-select option::checkmark { content: ''; order: 1; margin-left: auto; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
+  kbd { @apply border border-line px-1.5 py-0.5 font-display text-xs text-ink; }
+  .scan { animation: spin 1.4s linear infinite; }
+}
+@keyframes screen-in { from { opacity: 0; } }
+@keyframes deploy { from { opacity: 0; transform: translateY(36px) scale(0.6); } }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 14vh) scale(1.25); } }
+@keyframes pulse { from { transform: scale(0.88); opacity: 0.7; } }
+@keyframes wave { from { transform: scaleY(0.2); } }
+@keyframes boot-line { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
