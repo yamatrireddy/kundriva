@@ -3,6 +3,7 @@ import { formatTime } from '@engine/astro/time'
 import { GRAHA_NAMES } from '@engine/names'
 import { Badge, Button, Empty, ErrorNote, Loading, PageHeader, Panel, Table } from '../components/ui'
 import { Plain } from '../components/Plain'
+import { RashiIcon } from '../components/RashiIcon'
 import { degreeIn, SkyDial } from '../components/SkyDial'
 import { call } from '../lib/api'
 import { bytes, todayIn } from '../lib/format'
@@ -47,8 +48,8 @@ export default function Dashboard() {
             <div className="grid items-center gap-5 sm:grid-cols-[minmax(0,1fr)_auto]">
               <SkyDial sky={sky.data} timezone={place.timezone} />
               <dl className="text-sm">
-                {[{ k: 'Lagna', v: degreeIn(sky.data.ascendant), retro: false }, ...sky.data.positions.map((x) => ({ k: GRAHA_NAMES[x.graha], v: degreeIn(x.longitude), retro: x.speed < 0 && x.graha !== 'Rahu' && x.graha !== 'Ketu' }))].map(({ k, v, retro }) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-line py-1 last:border-0"><dt className="text-muted">{k}</dt><dd className="font-medium whitespace-nowrap tabular-nums">{v}{retro && <span className="text-gold" title="Retrograde"> R</span>}</dd></div>
+                {[{ k: 'Lagna', lon: sky.data.ascendant, retro: false }, ...sky.data.positions.map((x) => ({ k: GRAHA_NAMES[x.graha], lon: x.longitude, retro: x.speed < 0 && x.graha !== 'Rahu' && x.graha !== 'Ketu' }))].map(({ k, lon, retro }) => (
+                  <div key={k} className="flex justify-between gap-4 border-b border-line py-1 last:border-0"><dt className="text-muted">{k}</dt><dd className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums"><RashiIcon sign={Math.floor(lon / 30) % 12} className="size-5 text-accent" />{degreeIn(lon)}{retro && <span className="text-gold" title="Retrograde"> R</span>}</dd></div>
                 ))}
               </dl>
             </div>

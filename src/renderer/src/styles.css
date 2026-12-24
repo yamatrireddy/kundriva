@@ -38,7 +38,8 @@
   ::selection { background: var(--accent); color: var(--accent-ink); }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button:not(:disabled), select, summary { cursor: pointer; }
-  * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--accent) 55%, transparent) transparent; }
+  /* Everything scrolls by wheel, touch and keyboard, without a visible bar. */
+  * { scrollbar-width: none; }
   input[type='number'] { appearance: textfield; }
   input[type='number']::-webkit-inner-spin-button { appearance: none; }
   input[type='search']::-webkit-search-cancel-button { appearance: none; width: 12px; height: 12px; cursor: pointer; background: linear-gradient(45deg, transparent 44%, var(--accent) 44% 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, var(--accent) 44% 56%, transparent 56%); }
@@ -61,6 +62,13 @@
   .table-wrap, .chart-glass { background: color-mix(in srgb, var(--panel) 84%, transparent); }
   .hud .table-wrap { background: none; }
   .plain { @apply flex items-start gap-3 px-4 py-3; border: 1px solid var(--line); border-left: 3px solid var(--hot); background: color-mix(in srgb, var(--panel) 86%, transparent); }
+  .emblem { position: relative; display: grid; place-items: center; flex: none; width: 76px; height: 76px; border-radius: 50%; color: var(--accent); background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 24%, transparent), transparent); }
+  .view-key { @apply px-3 py-1 font-display text-sm font-semibold tracking-[0.03em] text-ink transition; border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 9px 0; corner-shape: bevel; background: color-mix(in srgb, var(--panel) 80%, transparent); }
+  .view-key:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .view-key[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  /* The hologram needs the dark of space in the light theme as well. */
+  .holo { --accent: #4fd6ff; --accent-soft: #0d3042; --panel: #071321; --ink: #def2fa; --muted: #8db0c0; --line: #1d4058; color: var(--ink); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); background: radial-gradient(ellipse at 50% 60%, #0b2f4a, #050d1a 70%); }
+  .holo-window { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; padding: 0; overflow: hidden; background: #040a14; --accent: #4fd6ff; --accent-soft: #0d3042; --panel: #071321; --ink: #def2fa; color: var(--ink); }
   .drag { -webkit-app-region: drag; user-select: none; }
   .no-drag { -webkit-app-region: no-drag; }
   .win-button { @apply grid w-12 place-content-center transition; }
@@ -85,13 +93,13 @@
   .hud-tab { @apply -mb-px border border-b-2 border-transparent px-4 py-2 font-display text-sm font-medium tracking-[0.03em] text-muted transition; border-radius: 9px 0 0; corner-shape: bevel; }
   .hud-tab:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .hud-tab-on, .hud-tab-on:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); border-bottom-color: var(--accent); background: var(--accent-soft); }
-  /* The page fades out before it reaches the menu, so nothing shows through the labels. The strip at the right keeps the scrollbar whole. */
+  /* The page fades out before it reaches the menu, so nothing shows through the labels. */
   .shell { --orbit: 138px; --sag: 30px; --key: 184px; --step: clamp(70px, calc((100vh - 150px) / 6), 96px); --side: calc(var(--key) + var(--sag) + 16px); }
   @media (width < 1400px) { .shell { --key: 154px; --sag: 22px; } }
   .shell-compact { --orbit: 108px; --key: 68px; --step: clamp(58px, calc((100vh - 150px) / 6), 74px); }
   .shell > main {
-    padding: 0 calc(var(--side) - 12px) var(--orbit) var(--side); scroll-padding: 24px 0 calc(var(--orbit) + 12px);
-    mask: linear-gradient(#000, #000) 100% 0 / 12px 100% no-repeat, linear-gradient(transparent, #000 22px, #000 calc(100% - var(--orbit) - 6px), transparent calc(100% - var(--orbit) + 34px));
+    padding: 0 var(--side) var(--orbit); scroll-padding: 24px 0 calc(var(--orbit) + 12px);
+    mask: linear-gradient(transparent, #000 22px, #000 calc(100% - var(--orbit) - 6px), transparent calc(100% - var(--orbit) + 34px));
   }
   .over-orbit { bottom: calc(var(--orbit) + 44px); }
   .beside-arc { right: calc(var(--side) + 12px); }
@@ -101,7 +109,7 @@
   .orbit button { pointer-events: auto; }
   .arc { position: absolute; top: 50%; width: var(--key); height: calc(var(--step) * 6); translate: 0 -50%; }
   .arc-left { left: 10px; --in: 1; }
-  .arc-right { right: 20px; --in: -1; }
+  .arc-right { right: 10px; --in: -1; }
   .arc ul { display: grid; align-items: center; height: 100%; grid-template-rows: repeat(6, minmax(0, 1fr)); }
   .arc li { translate: calc(var(--bend) * var(--sag) * var(--in)) 0; animation: deploy 0.45s var(--late) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards; }
   /* The line runs behind the middle of the buttons. */

@@ -52,6 +52,20 @@ test('the menu stands left and right of the page and the header has no bar', asy
   expect(bar).toEqual(['rgba(0, 0, 0, 0) 0px', 'rgba(0, 0, 0, 0) 0px'])
 })
 
+test('the page scrolls without a visible scrollbar', async ({ run: { page } }) => {
+  await nav(page, 'Settings')
+  const main = page.locator('main')
+  const top = () => main.evaluate((m) => m.scrollTop)
+  expect(await main.evaluate((m) => (m as HTMLElement).offsetWidth - m.clientWidth)).toBe(0)
+  await page.keyboard.press('PageDown')
+  await expect.poll(top).toBeGreaterThan(100)
+  await page.keyboard.press('Home')
+  await expect.poll(top).toBe(0)
+  await main.hover({ position: { x: 400, y: 200 } })
+  await page.mouse.wheel(0, 300)
+  await expect.poll(top).toBeGreaterThan(100)
+})
+
 test('menus drop down and work from the keyboard', async ({ run: { page } }) => {
   await nav(page, 'Dashboard')
   await page.keyboard.press('Tab')

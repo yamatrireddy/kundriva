@@ -79,6 +79,22 @@ function useCommands(entered: boolean) {
   }, [entered, listen])
 }
 
+/** Page keys scroll the page also while a menu button outside it has the focus. */
+function usePageKeys() {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const main = document.querySelector('main'), from = e.target as HTMLElement
+      if (!main || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || main.contains(from) || from.closest('input, textarea, select, dialog, [role=menu], [role=listbox]')) return
+      const top = { PageDown: main.scrollTop + main.clientHeight * 0.8, PageUp: main.scrollTop - main.clientHeight * 0.8, ArrowDown: main.scrollTop + 60, ArrowUp: main.scrollTop - 60, Home: 0, End: main.scrollHeight }[e.key]
+      if (top === undefined) return
+      e.preventDefault()
+      main.scrollTo({ top, behavior: e.repeat ? 'instant' : 'smooth' })
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [])
+}
+
 export function App() {
   const { route, editing, load, ready, toasts, dismiss, attempt } = useApp()
   const dark = useTheme()
@@ -94,6 +110,7 @@ export function App() {
   useEffect(() => { if (entered) setStarted(true) }, [entered])
   useNarration(entered, welcomed)
   useCommands(entered)
+  usePageKeys()
   const Page = NAV.find((n) => n.id === route)!.page
   return (
     <div className={`flex h-full flex-col ${entered ? 'scrim' : ''}`}>

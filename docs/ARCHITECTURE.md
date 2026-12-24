@@ -24,6 +24,10 @@ There is no server. `packages/engine` imports only `astronomy-engine` and `zod`,
 - The microphone is refused unless voice commands are on, and only the app's own main frame can ask. The camera is always refused.
 - The speech engine is a worker with its own policy: it may compile its bundled WebAssembly but cannot run text as code or reach the network. `scripts/build-speech.mjs` removes the package's dynamic code and its browser-storage copy of the model.
 
+## Charts
+
+`chartGeometry.ts` holds the layout for the flat chart, the PDF reports and the 3D model. `lib/chart3d.ts` draws the model with Three.js (MIT, see `src/renderer/public/three-LICENSE.txt`), which is bundled and loaded only when the model is first shown. If WebGL is missing, the flat chart returns with a notice. `lib/rashi.ts` holds the rashi figures as paths, used by both the icons and the model.
+
 ## Voice commands
 
 `lib/listen.ts` runs the microphone and the engine, and `lib/commands.ts` holds the phrases. The engine gets a closed phrase list, so other talk comes back as unknown. Vosk's small models know no Sanskrit, so each term lists English sound-alikes, found by decoding synthesised speech. Names are matched the same way at run time. `interpret` takes polite words and `today`, `tomorrow` or `of <name>` off a sentence until a known phrase is left. `lib/answers.ts` answers questions from the same calculations as the screens, and `lib/plain.ts` words them. The model is loaded on first use and released after a minute without listening.

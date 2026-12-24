@@ -51,7 +51,7 @@ Speech is understood on your computer. Sound is never saved or sent. Commands ca
 
 Kundriva opens filling the screen and draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.
 
-The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
+The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll with the wheel, touchpad or the Page Up, Page Down and arrow keys, without a visible scrollbar, and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
 
 The app bar at the top is always available. It has no background of its own, and its controls float over the scene. Search people and screens with **Ctrl+K**, start a **New Kundali**, or switch between light and dark. The **system menu** at its right end holds profiles, reports, settings, the theme and the exit. The app opens in the dark, deep-space display. Behind it, the nine grahas circle a wheel of the twelve rashis and twenty-seven nakshatras. This is decoration: for real positions, see the dial on the Dashboard. If your computer is set to reduce motion, the background and all animations stand still.
 
@@ -69,6 +69,10 @@ The app bar at the top is always available. It has no background of its own, and
 | Saved Profiles | Search, edit and delete people |
 | Reports | PDF reports you created |
 | Settings | Calculation options, rules, backup, export and deletion |
+
+Rashis are shown with their figures. The Vedic Astrology screen begins with the rising sign, Sun sign and Moon sign.
+
+Above every chart you can switch between **2D chart** and **3D model**. In the model the houses are glass tiles and each graha floats over its house. Several in one house stand at different heights only so that you can see them all; the height has no meaning. Drag to turn it, click a house to read it, and use the buttons to zoom, stop the turning or enlarge it. The golden house is the first. Your choice is remembered.
 
 Editing birth details discards the stored calculations for that person. PDF reports you already made are kept as issued.
 

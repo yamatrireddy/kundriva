@@ -58,3 +58,21 @@ export function chartDrawing(style: ChartStyle, ascSign: number | null, items: C
   else lines.push([100, 0, 100, 400], [300, 0, 300, 400], [0, 100, 400, 100], [0, 300, 400, 300], [200, 0, 200, 100], [200, 300, 200, 400], [0, 200, 100, 200], [300, 200, 400, 200])
   return { size: 400, lines, labels }
 }
+
+type Corner = [number, number]
+const NORTH_HOUSES: Corner[][] = [
+  [[200, 0], [300, 100], [200, 200], [100, 100]], [[0, 0], [200, 0], [100, 100]], [[0, 0], [100, 100], [0, 200]], [[0, 200], [100, 100], [200, 200], [100, 300]],
+  [[0, 200], [100, 300], [0, 400]], [[0, 400], [100, 300], [200, 400]], [[200, 200], [300, 300], [200, 400], [100, 300]], [[200, 400], [300, 300], [400, 400]],
+  [[400, 400], [300, 300], [400, 200]], [[400, 200], [300, 300], [200, 200], [300, 100]], [[400, 0], [400, 200], [300, 100]], [[200, 0], [400, 0], [300, 100]],
+]
+/** Middle of the largest circle that fits in each North Indian house. */
+const NORTH_MIDDLES: Corner[] = [[200, 100], [100, 41], [41, 100], [100, 200], [41, 300], [100, 359], [200, 300], [300, 359], [359, 300], [300, 200], [359, 100], [300, 41]]
+/** Outline, middle and sign of each house, houses 1 to 12, in the same 400 by 400 box as the drawing. */
+export function houseShapes(style: ChartStyle, ascSign: number | null): { sign: number; corners: Corner[]; centre: Corner }[] {
+  return Array.from({ length: 12 }, (_, i) => {
+    const sign = ((ascSign ?? 0) + i) % 12
+    if (style === 'north') return { sign, corners: NORTH_HOUSES[i]!, centre: NORTH_MIDDLES[i]! }
+    const [x, y] = SOUTH[sign]!.map((n) => n * 100) as Corner
+    return { sign, corners: [[x, y], [x + 100, y], [x + 100, y + 100], [x, y + 100]], centre: [x + 50, y + 50] }
+  })
+}

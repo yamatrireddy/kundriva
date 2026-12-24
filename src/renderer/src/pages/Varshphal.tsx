@@ -5,6 +5,7 @@ import { GRAHA_NAMES, SIGNS } from '@engine/names'
 import { buildKundali } from '@engine/vedic/kundali'
 import type { Profile } from '@shared/contracts'
 import { ChartView } from '../components/ChartView'
+import { Rashi } from '../components/RashiIcon'
 import { Plain } from '../components/Plain'
 import { ProfileGate, ReportButton } from '../components/ProfileGate'
 import { ErrorNote, Field, Loading, Panel, Stepper, Table, Tabs } from '../components/ui'
@@ -54,10 +55,10 @@ function Tajika({ p, age }: { p: Profile; age: number }) {
       <Plain text={plain} className="lg:col-span-2" />
       <ChartView style={settings.chartStyle} ascSign={k.ascendantSign} items={k.planets} caption={`Annual chart after ${y.age} completed years, cast for the birthplace`} />
       <div className="space-y-5">
-        <Panel title="Solar year"><dl className="grid gap-3 sm:grid-cols-2">{[['Begins', `${formatDate(k.utc, p.timezone)} ${formatTime(k.utc, p.timezone)}`], ['Ends', formatDate(y.end, p.timezone)], ['Annual Lagna', SIGNS[k.ascendantSign]], ['Muntha', `${SIGNS[y.munthaSign]}, house ${y.munthaHouse}`], ['Muntha lord', GRAHA_NAMES[y.munthaLord]]].map(([a, b]) => <div key={a}><dt className="text-sm text-muted">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl></Panel>
+        <Panel title="Solar year"><dl className="grid gap-3 sm:grid-cols-2">{[['Begins', `${formatDate(k.utc, p.timezone)} ${formatTime(k.utc, p.timezone)}`], ['Ends', formatDate(y.end, p.timezone)], ['Annual Lagna', <Rashi sign={k.ascendantSign} />], ['Muntha', <Rashi sign={y.munthaSign}>{SIGNS[y.munthaSign]}, house {y.munthaHouse}</Rashi>], ['Muntha lord', GRAHA_NAMES[y.munthaLord]]].map(([a, b]) => <div key={a as string}><dt className="text-sm text-muted">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl></Panel>
         <Panel title="Mudda Dasha"><Table head={['Lord', 'From', 'To']} rows={y.mudda.map((m) => ({ key: m.lord, cells: [GRAHA_NAMES[m.lord], formatDate(m.start, p.timezone), formatDate(m.end, p.timezone)] }))} /></Panel>
       </div>
-      <Panel title="Planets" className="lg:col-span-2"><Table numeric={[3]} head={['Graha', 'Rashi', 'Degree', 'House', 'Nakshatra']} rows={k.planets.map((x) => ({ key: x.graha, cells: [GRAHA_NAMES[x.graha], SIGNS[x.sign], formatDms(x.degree), x.house, x.nakshatra] }))} /></Panel>
+      <Panel title="Planets" className="lg:col-span-2"><Table numeric={[3]} head={['Graha', 'Rashi', 'Degree', 'House', 'Nakshatra']} rows={k.planets.map((x) => ({ key: x.graha, cells: [GRAHA_NAMES[x.graha], <Rashi sign={x.sign} />, formatDms(x.degree), x.house, x.nakshatra] }))} /></Panel>
     </div>
   )
 }

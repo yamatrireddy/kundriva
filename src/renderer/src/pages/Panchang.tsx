@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { addDays, formatDate, formatTime } from '@engine/astro/time'
+import { SIGNS } from '@engine/names'
 import type { Segment } from '@engine/panchang'
 import { placeSchema, type Place } from '@shared/contracts'
 import { DatePicker } from '../components/DatePicker'
+import { Rashi } from '../components/RashiIcon'
 import { Plain } from '../components/Plain'
 import { PlaceFields } from '../components/PlaceFields'
 import { Button, Dialog, ErrorNote, Loading, PageHeader, Panel, Tabs } from '../components/ui'
@@ -13,6 +15,8 @@ import { useApp } from '../lib/store'
 import { dayLine } from '../lib/plain'
 import { useAnnounce } from '../lib/voice'
 import { useQuery } from '../lib/useQuery'
+
+const signIndex = (name: string) => Math.max(0, SIGNS.findIndex((s) => s === name))
 
 export default function Panchang() {
   const settings = useApp((s) => s.settings)
@@ -59,14 +63,14 @@ function Day({ date, place }: { date: string; place: Place }) {
   const Limb = ({ title, list }: { title: string; list: Segment[] }) => (
     <Panel title={title}><ul className="space-y-1">{list.map((s) => <li key={s.start} className="flex justify-between gap-4"><span className="font-medium">{s.name}</span><span className="text-sm text-muted tabular-nums">until {t(s.end)}</span></li>)}</ul></Panel>
   )
-  const Facts = ({ title, rows }: { title: string; rows: [string, string][] }) => (
+  const Facts = ({ title, rows }: { title: string; rows: [string, ReactNode][] }) => (
     <Panel title={title}><dl className="space-y-1.5">{rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4"><dt className="text-muted">{k}</dt><dd className="text-right font-medium tabular-nums">{v}</dd></div>)}</dl></Panel>
   )
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Plain text={plain} className="lg:col-span-2" />
       <Limb title="Tithi" list={p.tithi} /><Limb title="Nakshatra" list={p.nakshatra} /><Limb title="Yoga" list={p.yoga} /><Limb title="Karana" list={p.karana} />
-      <Facts title="Sun and Moon" rows={[['Sunrise', t(p.sunrise)], ['Sunset', t(p.sunset)], ['Moonrise', t(p.moonrise)], ['Moonset', t(p.moonset)], ['Sun in', p.sunSign], ['Moon in', p.moonSign]]} />
+      <Facts title="Sun and Moon" rows={[['Sunrise', t(p.sunrise)], ['Sunset', t(p.sunset)], ['Moonrise', t(p.moonrise)], ['Moonset', t(p.moonset)], ['Sun in', <Rashi sign={signIndex(p.sunSign)} />], ['Moon in', <Rashi sign={signIndex(p.moonSign)} />]]} />
       <Facts title="Calendar" rows={[['Vara', `${p.vara.name} (${p.vara.english})`], ['Month', p.month.name], ['Paksha', p.paksha], ['Vikram Samvat', String(p.vikram)], ['Shaka Samvat', String(p.shaka)], ['Samvatsara (southern)', p.samvatsara], ['Ritu', p.ritu], ['Ayana', p.ayana]]} />
       <Facts title="Favourable periods" rows={[['Brahma Muhurta', span(p.brahmaMuhurta)], ['Abhijit Muhurta', span(p.abhijit)]]} />
       <Facts title="Periods to avoid" rows={[['Rahu Kaal', span(p.rahuKaal)], ['Yamaganda', span(p.yamaganda)], ['Gulika', span(p.gulika)]]} />
