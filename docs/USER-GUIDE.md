@@ -52,7 +52,7 @@ Speech is understood on your computer. Sound is never saved or sent. Commands ca
 
 Kundriva opens filling the screen and draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.
 
-The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** in the app bar leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll with the wheel, touchpad or the Page Up, Page Down and arrow keys, without a visible scrollbar, and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
+The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** in the app bar leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll with the wheel, touchpad or the Page Up, Page Down and arrow keys, without a visible scrollbar, and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use. Click the place there to use your current location.
 
 The app bar at the top is always available. It has no background of its own, and its controls float over the scene. Search people and screens with **Ctrl+K**, start a **New Kundali**, or switch between light and dark. The **system menu** at its right end holds profiles, reports, settings, the theme and the exit. The app opens in the dark, deep-space display. Behind it, the nine grahas circle a wheel of the twelve rashis and twenty-seven nakshatras. This is decoration: for real positions, see the dial on the Dashboard. If your computer is set to reduce motion, the background and all animations stand still.
 
@@ -65,8 +65,8 @@ The app bar at the top is always available. It has no background of its own, and
 | Lal Kitab | House-based chart, planet conditions, remedies, planetary debts |
 | Dasha | Vimshottari periods to four levels |
 | Varshphal | Annual charts, Vedic (Tajika) and Lal Kitab shown separately |
-| Kundali Matching | Choose saved profiles or enter new birth details for either person. Ashtakoota score out of 36, with Mangal Dosha reported separately |
-| Panchang | Day and month views for any place |
+| Kundali Matching | Choose saved profiles or enter new birth details for either person. Three methods, with Mangal Dosha, papa points and dasa sandhi, or match by name alone. See below |
+| Panchang | Day and month views for any place, in the Hindu, Telugu or Indian national calendar, with festivals |
 | Rashifal | The day for each of the twelve rashis, with work, money, love and health |
 | Saved Profiles | Search, edit and delete people |
 | Reports | PDF reports you created |
@@ -100,3 +100,27 @@ The database is **not encrypted**. Anyone who can sign in to your computer accou
 **Settings > Delete all data** removes the database and automatic backups. Uninstalling the app does not remove your data. Files you exported or saved elsewhere are never touched.
 
 Astrology is a traditional belief system. Do not use it in place of medical, legal or financial advice.
+
+## Current location
+
+On Windows, Kundriva asks Windows for your position when it opens and uses the nearest town in its list as the default place. Only the town is kept. Kundriva itself opens no connection, but Windows may use Microsoft's online service to find you. If you had already saved a place, that place stays until you click the place in the bottom line. Choosing a place in Settings, or turning off following the location there, stops it. If nothing is found, allow location for desktop apps in Windows under Settings, *Privacy & security*, *Location*. On Linux, choose the place yourself.
+
+## Languages and calendars
+
+Choose **English, हिन्दी or తెలుగు** at the top of Vedic Astrology or Panchang. The Kundali details, their analysis, the PDF and the Panchang change to it. Hindi uses months that end at the full moon (purnimanta), as in northern panchangs, and Telugu uses months that end at the new moon (amanta), with the name of the Telugu year. English follows your Panchang settings. The other screens and the voice stay in English.
+
+The month view offers the **Hindu**, **Telugu** and **Indian national (Saka)** calendars. Festivals follow the common rules for the place shown. Temples and families can keep a different day.
+
+## Matching
+
+**By birth details** gives three star matches to choose from:
+
+- **Gun Milan**, out of 36, as used in the north.
+- **Telugu, Tamil, Kannada**, ten poruthams with a rating in percent.
+- **Kerala**, the same ten by Kerala rules.
+
+Below them, Mangal (Kuja) Dosha is compared from Lagna, Moon and Venus, papa points are added up, and the end dates of the dashas running now are compared (dasa sandhi). A Rajju or Vedha dosha is shown as a warning, because tradition counts it whatever the rating.
+
+The southern methods and these checks follow Astro-Vision LifeSign and SoulMate as far as that company has published its rules and sample reports. Kundriva is not connected with Astro-Vision, and other couples can come out differently there.
+
+**By name** uses the first syllable of each name, in English, Hindi or Telugu letters. English letters can stand for more than one sound, so check the syllable that is shown. Matches by name are not saved and have no PDF.

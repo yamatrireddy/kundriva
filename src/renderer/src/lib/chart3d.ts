@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Graha } from '@engine/astro/ephemeris'
-import { GRAHA_NAMES } from '@engine/names'
+import { NAMES, type Lang } from '@engine/i18n/names'
 import { chartDrawing, houseShapes, type ChartItem, type ChartStyle } from '@engine/report/chartGeometry'
 import { paintRashi } from './rashiArt'
 import { CYAN, GOLD, light, openStage, picture, type Model } from './stage3d'
@@ -20,7 +20,7 @@ const at = (n: number) => (n - 200) / 50
 const HOME = new THREE.Vector3(0, 7.6, 8.6)
 
 const words = (text: string, color: string) => picture(320, 80, (g) => {
-  g.font = '600 44px Bahnschrift, "DIN Alternate", Ubuntu, sans-serif'
+  g.font = '600 44px Bahnschrift, "DIN Alternate", Ubuntu, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif'
   g.textAlign = 'center'; g.textBaseline = 'middle'
   g.shadowColor = '#02060d'; g.shadowBlur = 10; g.lineWidth = 8; g.strokeStyle = 'rgb(2 8 16 / 0.85)'
   g.strokeText(text, 160, 42)
@@ -35,7 +35,7 @@ const surface = (l: (typeof LOOKS)[Graha]) => picture(128, 64, (g) => {
   else for (let i = 0; i < 26; i++) { g.globalAlpha = 0.22; const x = (i * 47) % 128, y = 6 + ((i * 29) % 52), r = 3 + ((i * 7) % 8); for (const w of [x - 128, x, x + 128]) { g.beginPath(); g.ellipse(w, y, r * 1.6, r, 0, 0, Math.PI * 2); g.fill() } }
 })
 /** Throws when the computer cannot draw in 3D. With `still`, nothing moves by itself. `showSigns` is off for Lal Kitab, where houses carry no rashi. */
-export function runChart3d(host: HTMLElement, o: { style: ChartStyle; ascSign: number | null; items: ChartItem[]; showSigns: boolean; still: boolean; onPick: (house: number | null) => void }): ChartHologram {
+export function runChart3d(host: HTMLElement, o: { style: ChartStyle; ascSign: number | null; items: ChartItem[]; lang: Lang; showSigns: boolean; still: boolean; onPick: (house: number | null) => void }): ChartHologram {
   const { scene, camera, canvas, keep, glow, draw, run } = openStage(host, { still: o.still, home: HOME, target: new THREE.Vector3(0, 0.35, 0), need: 1.27, turnSpeed: 0.7, floor: -0.35, size: 1 })
   const flat = (map: THREE.Texture, w: number, h: number, x: number, y: number, z: number, opacity = 1) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map, transparent: true, opacity, depthWrite: false }))
@@ -96,7 +96,7 @@ export function runChart3d(host: HTMLElement, o: { style: ChartStyle; ascSign: n
       ring.rotation.set(-1.15, 0.3, 0)
       body.add(ring)
     }
-    const name = new THREE.Sprite(new THREE.SpriteMaterial({ map: keep(words(GRAHA_NAMES[item.graha] + (item.retrograde ? ' R' : ''), '#e8f8ff')), transparent: true, depthTest: false }))
+    const name = new THREE.Sprite(new THREE.SpriteMaterial({ map: keep(words(NAMES[o.lang].grahas[item.graha] + (item.retrograde ? ' R' : ''), '#e8f8ff')), transparent: true, depthTest: false }))
     name.position.y = look.size + 0.24
     names.push(name)
     name.renderOrder = 5

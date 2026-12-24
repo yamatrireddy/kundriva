@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AYANAMSA_IDS, ayanamsaLabel } from '@engine/astro/ayanamsa'
 import { PROVIDER_IDS, PROVIDERS } from '@engine/astro/sidereal'
 import { REGIONAL_PRESETS } from '@engine/config'
+import { LANGUAGE_LABELS, LANGUAGES } from '@engine/i18n/names'
 import { placeSchema, type Place, type Settings as S } from '@shared/contracts'
 import { PlaceFields } from '../components/PlaceFields'
 import { Badge, Button, ConfirmDialog, Dialog, Field, Input, PageHeader, Panel, Select, Table } from '../components/ui'
@@ -14,7 +15,7 @@ import { useQuery } from '../lib/useQuery'
 type Prompt = 'backup' | 'restore' | 'delete' | null
 
 export default function Settings() {
-  const { settings: s, saveSettings, attempt, notify, load } = useApp()
+  const { settings: s, saveSettings, attempt, notify, load, locate, locating } = useApp()
   const [place, setPlace] = useState<Place>(s.place)
   const [prompt, setPrompt] = useState<Prompt>(null)
   const info = useQuery('info', () => call('app:info'))
@@ -29,6 +30,8 @@ export default function Settings() {
   const autoVoice = chooseVoice(voices, '')
   const preset = Object.entries(REGIONAL_PRESETS).find(([, r]) => r.monthSystem === s.monthSystem && r.yearStart === s.yearStart)?.[0] ?? 'custom'
   const saved = (r: { path: string | null } | undefined, what: string) => { if (r?.path) notify(`${what} saved to ${r.path}`) }
+  // The current location can arrive while this screen is open.
+  useEffect(() => setPlace(s.place), [s.place])
   const parsedPlace = placeSchema.safeParse(place)
 
   return (
@@ -55,13 +58,17 @@ export default function Settings() {
           {pick('Dasha year', 'dashaYearDays', [[365.25, '365.25 days'], [360, '360 days (Savana)']])}
         </div></Panel>
         <Panel title="Panchang"><div className="grid gap-4 sm:grid-cols-2">
+          {pick('Kundali and Panchang language', 'language', LANGUAGES.map((l) => [l, LANGUAGE_LABELS[l]]), 'Hindi uses purnimanta months and Telugu amanta months for birth details.')}
+          {pick('Calendar', 'calendar', [['hindu', 'Hindu (Vikram Samvat)'], ['telugu', 'Telugu (from Ugadi)'], ['national', 'Indian national (Saka)']])}
           <Field label="Regional convention">{(p) => <Select {...p} value={preset} onChange={(e) => { const r = REGIONAL_PRESETS[e.target.value]; if (r) void saveSettings({ monthSystem: r.monthSystem, yearStart: r.yearStart }) }}>{Object.entries(REGIONAL_PRESETS).map(([k, r]) => <option key={k} value={k}>{r.label}</option>)}<option value="custom" disabled>Custom</option></Select>}</Field>
           {pick('Lunar month', 'monthSystem', [['purnimanta', 'Purnimanta (ends at full moon)'], ['amanta', 'Amanta (ends at new moon)']])}
           {pick('Vikram year begins', 'yearStart', [['chaitra', 'Chaitra'], ['kartika', 'Kartika']])}
           {pick('Sunrise', 'sunrise', [['upperLimb', 'Upper edge, with refraction'], ['discCentre', 'Centre of the disc, no refraction']])}
           {pick('Calculation source', 'panchangProvider', PROVIDER_IDS.map((i) => [i, PROVIDERS[i].label]), 'Both run on this computer.')}
         </div></Panel>
-        <Panel title="Default place"><PlaceFields value={place} onChange={setPlace} /><Button className="mt-4" disabled={!parsedPlace.success} onClick={() => { if (parsedPlace.success) void saveSettings({ place: parsedPlace.data }).then(() => notify('Default place saved.')) }}>Save place</Button></Panel>
+        <Panel title="Default place" actions={<Button disabled={locating} aria-busy={locating} onClick={() => void locate()}>{locating ? 'Finding…' : 'Use my current location'}</Button>}>
+          <div className="mb-4">{pick('When Kundriva starts', 'followLocation', [[true, 'Find my current location'], [false, 'Keep the place below']], 'Windows finds the location and may use Microsoft’s online service for it. Kundriva stores only the nearest town.')}</div>
+          <PlaceFields value={place} onChange={setPlace} /><Button className="mt-4" disabled={!parsedPlace.success} onClick={() => { if (parsedPlace.success) void saveSettings({ place: parsedPlace.data, followLocation: false }).then(() => notify('Default place saved.')) }}>Save place</Button></Panel>
 
         <Panel title="Lal Kitab rules" actions={<Button onClick={() => void attempt(async () => { const r = await call('rulesets:import'); if (r.imported) { notify(`${r.imported} was imported.`); rules.reload() } })}>Import edition</Button>}>
           <p className="mb-3 max-w-[75ch] text-sm text-muted">To adapt the rules to your teacher or edition, export the built-in set, edit the file with a new “id”, and import it.</p>

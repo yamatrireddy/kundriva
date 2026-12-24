@@ -5,13 +5,15 @@ import { z } from 'zod'
 import { EXPORT_FORMAT, profileInputSchema, settingsSchema, type Inputs, type Place, type Profile, type Settings } from '@shared/contracts'
 import type { Channel } from '@shared/channels'
 import { ENGINE_VERSION, type CalcConfig, type PanchangConfig } from '@engine/config'
+import type { GeoLocation } from '@engine/astro/sidereal'
 import { localToUtc } from '@engine/astro/time'
 import { buildKundali, planetIn, type RawChart } from '@engine/vedic/kundali'
 import { mahadashas } from '@engine/dasha/vimshottari'
 import { analyseLalKitab, lalKitabVarshphal, toLalKitabChart, type LalKitabChart } from '@engine/lalkitab'
 import { ruleSetSchema, type LalKitabRuleSet } from '@engine/lalkitab/schema'
 import type { KundaliMatch } from '@engine/matching/ashtakoota'
-import type { DaySummary, Panchang } from '@engine/panchang'
+import type { CalendarDay } from '@engine/calendar'
+import type { Panchang } from '@engine/panchang'
 import type { Rashifal } from '@engine/rashifal'
 import type { TajikaYear } from '@engine/varshphal/tajika'
 import type { Calculator } from '../calc/tasks'
@@ -27,6 +29,8 @@ export interface Deps {
   calc: Calculator
   /** The bundled place list. */
   placesFile: string
+  /** Where this computer is now, from the operating system. */
+  position: () => Promise<GeoLocation>
   renderPdf: (html: string) => Promise<Buffer>
   dialogs: {
     open(title: string, filters: FileFilter[]): Promise<string | null>
@@ -101,10 +105,12 @@ export function createHandlers(deps: Deps) {
     const s = repo.getSettings()
     const { id, raw } = await chartFor(profile, calcConfig(s))
     const pc = panchangConfig(s)
-    const extra = await cached(hash('vedic', pc, raw), () => deps.calc('vedic', { raw, cfg: pc }))
+    const { timezone, latitude, longitude } = profile
+    const task = { raw, cfg: pc, lang: s.language, timezone, loc: { latitude, longitude } }
+    const extra = await cached(hash('vedic', task), () => deps.calc('vedic', task))
     const time = localToUtc(profile.birthDate, profile.birthTime, profile.timezone)
     return {
-      profile, raw, ayanamsa: s.ayanamsa, nodeType: s.nodeType, timeStatus: time.status, offsetMinutes: time.offsetMinutes,
+      profile, raw, ayanamsa: s.ayanamsa, nodeType: s.nodeType, lang: s.language, timeStatus: time.status, offsetMinutes: time.offsetMinutes,
       dashas: repo.dashas(id, s.dashaYearDays, () => mahadashas(raw.utc, planetIn(buildKundali(raw), 'Moon').longitude, s.dashaYearDays)),
       ...extra,
     }
@@ -230,14 +236,21 @@ export function createHandlers(deps: Deps) {
       const task = { date: i.date, timezone, loc: { latitude, longitude }, cfg: calcConfig(s), panchang: panchangConfig(s) }
       return cached(hash('rashifal', task), () => deps.calc('rashifal', task))
     },
-    'panchang:month': async (i): Promise<DaySummary[]> => {
+    'panchang:month': async (i): Promise<CalendarDay[]> => {
       const cfg = panchangConfig(repo.getSettings())
       const { timezone, latitude, longitude } = i.place
-      const task = { year: i.year, month: i.month, timezone, loc: { latitude, longitude }, cfg }
+      const task = { calendar: i.calendar, year: i.year, month: i.month, timezone, loc: { latitude, longitude }, cfg }
       return cached(hash('month', task), () => deps.calc('panchangMonth', task))
     },
 
     'places:countries': async () => deps.calc('countries', { file: deps.placesFile }),
+    /** The nearest listed place is returned, never the exact position. */
+    'places:current': async (): Promise<Place> => {
+      const found = await deps.calc('nearest', { file: deps.placesFile, ...(await deps.position()) })
+      if (!found) throw new AppError('LOCATION', 'No listed place is near the current location. Please choose the place in Settings.')
+      const { placeName, latitude, longitude, timezone } = found
+      return { placeName, latitude, longitude, timezone }
+    },
     'places:search': async (i) => deps.calc('places', { file: deps.placesFile, ...i }),
 
     'reports:generate': async (i) => {

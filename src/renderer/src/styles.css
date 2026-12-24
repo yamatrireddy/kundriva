@@ -19,9 +19,9 @@
   --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-accent: var(--accent); --color-accent-ink: var(--accent-ink); --color-accent-soft: var(--accent-soft);
   --color-gold: var(--gold); --color-hot: var(--hot); --color-danger: var(--danger); --color-danger-soft: var(--danger-soft);
   --color-good: var(--good); --color-good-soft: var(--good-soft); --color-warn: var(--warn); --color-warn-soft: var(--warn-soft);
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans', Ubuntu, system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', 'Noto Sans', Ubuntu, 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Telugu', system-ui, sans-serif;
   /* Ships with Windows; Linux falls back to a similar technical face. */
-  --font-display: Bahnschrift, 'DIN Alternate', Ubuntu, 'Noto Sans', system-ui, sans-serif;
+  --font-display: Bahnschrift, 'DIN Alternate', Ubuntu, 'Noto Sans', 'Nirmala UI', 'Noto Sans Devanagari', 'Noto Sans Telugu', system-ui, sans-serif;
   --radius-md: 3px; --radius-lg: 4px;
 }
 @layer base {
@@ -35,6 +35,9 @@
       var(--paper);
   }
   h1, h2, h3 { @apply font-display text-balance; }
+  /* Letters of Indian scripts join, so they are never spaced apart, and they need more height. */
+  :lang(hi), :lang(te) { letter-spacing: 0 !important; }
+  :is(h1, h2, h3, dt, dd, .hud-title):is(:lang(hi), :lang(te)) { line-height: 1.6; }
   ::selection { background: var(--accent); color: var(--accent-ink); }
   :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   button:not(:disabled), select, summary { cursor: pointer; }

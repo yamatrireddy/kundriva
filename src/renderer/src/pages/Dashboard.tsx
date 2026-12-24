@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { formatTime } from '@engine/astro/time'
+import { nationalDate } from '@engine/calendar/national'
+import { monthName, nationalMonth, NAMES } from '@engine/i18n/names'
 import { GRAHA_NAMES } from '@engine/names'
 import { Badge, Button, Empty, ErrorNote, Loading, PageHeader, Panel, Table } from '../components/ui'
 import { Plain } from '../components/Plain'
@@ -19,6 +21,10 @@ export default function Dashboard() {
   const day = useQuery(`${date}${JSON.stringify(settings)}`, () => call('panchang:day', { date, place }))
   const sky = useQuery(`sky${JSON.stringify(settings)}`, () => call('sky:now'))
   const info = useQuery('info', () => call('app:info'))
+  const [year, month] = date.split('-').map(Number) as [number, number]
+  const calendar = useQuery(`telugu${date.slice(0, 7)}${JSON.stringify(settings)}`, () => call('panchang:month', { year, month, place, calendar: 'telugu' }))
+  const telugu = calendar.data?.find((d) => d.date === date)?.lunar
+  const national = nationalDate(date)
   const reloadSky = sky.reload
   // The rising degree moves about half a degree in two minutes.
   useEffect(() => {
@@ -67,6 +73,13 @@ export default function Dashboard() {
                   <div key={k as string}><dt className="text-sm text-muted">{k}</dt><dd className="font-display text-lg leading-snug tabular-nums">{v}</dd></div>
                 ))}
               </dl>
+              {telugu && (
+                <dl aria-label="Other calendars" className="mt-4 space-y-1.5 border-t border-line pt-3 text-sm">
+                  <div className="flex justify-between gap-4"><dt className="text-muted">Telugu calendar</dt><dd className="text-right font-medium">{monthName(NAMES.en, telugu.month, telugu.isAdhika)}, {NAMES.en.samvatsaras[telugu.samvatsara]}</dd></div>
+                  <div lang="te" className="text-right">{monthName(NAMES.te, telugu.month, telugu.isAdhika)}, {NAMES.te.tithis[telugu.tithi]}, శ్రీ {NAMES.te.samvatsaras[telugu.samvatsara]} నామ సంవత్సరం</div>
+                  <div className="flex justify-between gap-4"><dt className="text-muted">Indian national calendar</dt><dd className="text-right font-medium">{national.day} {nationalMonth('en', national.month)} {national.year}</dd></div>
+                </dl>
+              )}
             </>
           )}
         </Panel>

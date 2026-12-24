@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { AYANAMSA_IDS } from '@engine/astro/ayanamsa'
 import { isValidTimezone } from '@engine/astro/time'
 import { PROVIDER_IDS } from '@engine/astro/sidereal'
+import { CALENDARS, LANGUAGES } from '@engine/i18n/names'
 import type { Channel } from './channels'
 
 const id = z.uuid()
@@ -51,6 +52,11 @@ export const settingsSchema = z.strictObject({
   yearStart: z.enum(['chaitra', 'kartika']),
   sunrise: z.enum(['upperLimb', 'discCentre']),
   place: placeSchema,
+  /** Look for the current place each time the app starts. Choosing a place by hand turns this off. */
+  followLocation: z.boolean(),
+  /** For Kundali details, their PDF report and the Panchang. */
+  language: z.enum(LANGUAGES),
+  calendar: z.enum(CALENDARS),
   lalKitabRuleSet: z.string().max(50),
   navCollapsed: z.boolean(),
   /** Speak screens and results with a voice installed on this computer. */
@@ -71,6 +77,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark', chartStyle: 'north', ayanamsa: 'lahiri', nodeType: 'mean', dashaYearDays: 365.25,
   panchangProvider: 'astronomy-engine', monthSystem: 'purnimanta', yearStart: 'chaitra', sunrise: 'upperLimb',
   place: { placeName: 'New Delhi, India', latitude: 28.6139, longitude: 77.209, timezone: 'Asia/Kolkata' },
+  followLocation: true, language: 'en', calendar: 'hindu',
   lalKitabRuleSet: 'kundriva-condensed', navCollapsed: false, voice: true, voiceName: '', voiceRate: 1, sounds: true, listen: 'button', startScreen: true, autoBackup: true, autoBackupKeep: 7,
 }
 
@@ -97,10 +104,11 @@ export const inputSchemas = {
   'matching:list': none,
   'matching:delete': byId,
   'panchang:day': z.strictObject({ date: isoDate, place: placeSchema }),
-  'panchang:month': z.strictObject({ year: z.number().int().min(1800).max(2100), month: z.number().int().min(1).max(12), place: placeSchema }),
+  'panchang:month': z.strictObject({ year: z.number().int().min(1800).max(2100), month: z.number().int().min(1).max(12), place: placeSchema, calendar: z.enum(CALENDARS) }),
   'sky:now': none,
   'rashifal:day': z.strictObject({ date: isoDate, place: placeSchema }),
   'places:countries': none,
+  'places:current': none,
   'places:search': z.strictObject({ query: z.string().max(120), country: z.string().regex(/^[A-Z]{2}$/).optional() }),
   'reports:generate': z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.literal('kundali'), profileId: id }),
@@ -131,7 +139,7 @@ export const inputSchemas = {
 } satisfies Record<Channel, z.ZodType>
 
 export type Inputs = { [C in Channel]: z.infer<(typeof inputSchemas)[C]> }
-export type ErrorCode = 'VALIDATION' | 'NOT_FOUND' | 'CONFLICT' | 'CALCULATION' | 'BACKUP' | 'PASSPHRASE' | 'INTERNAL'
+export type ErrorCode = 'VALIDATION' | 'NOT_FOUND' | 'CONFLICT' | 'CALCULATION' | 'BACKUP' | 'PASSPHRASE' | 'LOCATION' | 'INTERNAL'
 export type Result<T> = { ok: true; data: T } | { ok: false; error: { code: ErrorCode; message: string } }
 
 export const EXPORT_FORMAT = 'kundriva-export'

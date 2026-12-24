@@ -35,7 +35,7 @@ beforeEach(() => {
   holder = new DatabaseHolder(join(dir, 'kundriva.db'))
   backup = new BackupService(holder, join(dir, 'backups'))
   h = createHandlers({
-    holder, backup, calc: inlineCalculator, placesFile: 'resources/places.tsv.br', version: 'test', clearBrowserData: async () => {},
+    holder, backup, calc: inlineCalculator, placesFile: 'resources/places.tsv.br', position: async () => ({ latitude: 17.385, longitude: 78.4867 }), version: 'test', clearBrowserData: async () => {},
     window: { maximized: () => false, minimize() {}, toggleMaximize() {}, close() {} },
     renderPdf: async (x) => ((html = x), Buffer.from('%PDF-test')),
     dialogs: { open: async () => openPath, save: async () => savePath },
@@ -71,6 +71,39 @@ describe('database', () => {
     const plan = (sql: string) => JSON.stringify(holder.db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all())
     expect(plan('SELECT * FROM reports ORDER BY created_at DESC')).toContain('idx_reports_created')
     expect(plan("SELECT * FROM kundali_records WHERE profile_id = 'a' AND input_hash = 'b'")).toContain('USING INDEX')
+  })
+})
+
+describe('location and language', () => {
+  it('finds the nearest listed place', async () => {
+    const p = await h['places:current']()
+    expect(p.placeName).toMatch(/Telangana, India$/)
+    expect(p.timezone).toBe('Asia/Kolkata')
+    expect(Math.abs(p.latitude - 17.385) + Math.abs(p.longitude - 78.4867)).toBeLessThan(0.2)
+  })
+  it('keeps a place that was chosen before the location could be found', async () => {
+    expect((await h['settings:get']()).followLocation).toBe(true)
+    await h['settings:update']({ place: { placeName: 'Pune, India', latitude: 18.5204, longitude: 73.8567, timezone: 'Asia/Kolkata' } })
+    expect((await h['settings:get']()).followLocation).toBe(false)
+    await h['settings:update']({ followLocation: true })
+    expect((await h['settings:get']()).followLocation).toBe(true)
+  })
+  it.each([['hi', /[\u0900-\u097f]/, 'वैदिक कुंडली', 'ज्येष्ठ'], ['te', /[\u0c00-\u0c7f]/, 'వైదిక జాతకం', 'వైశాఖం']] as const)('writes the Kundali and its report in %s with the months of that Panchang', async (language, script, title, month) => {
+    const { id } = await h['profiles:create'](person)
+    const en = await h['kundali:get']({ profileId: id })
+    await h['settings:update']({ language })
+    const k = await h['kundali:get']({ profileId: id })
+    expect(k.raw).toEqual(en.raw)
+    expect(k.analysis.yogas.map((y) => y.present)).toEqual(en.analysis.yogas.map((y) => y.present))
+    for (const text of [...k.analysis.readings.map((r) => r.text), ...[...k.analysis.yogas, ...k.analysis.doshas].flatMap((f) => [f.name, f.detail, ...f.mitigations])]) {
+      expect(text).toMatch(script)
+      expect(text).not.toMatch(/[A-Za-z]|undefined/)
+    }
+    const r = await h['reports:generate']({ kind: 'kundali', profileId: id })
+    expect(r.title).toContain(title)
+    expect(html).toContain(`<html lang="${language}">`)
+    expect(html).toContain(month) // 17 May 1990 is in the dark half of the month.
+    expect(html).not.toMatch(/undefined|Lagna|Nakshatra/)
   })
 })
 

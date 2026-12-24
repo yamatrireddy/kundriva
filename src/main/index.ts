@@ -7,6 +7,7 @@ import { renderPdf } from './pdf'
 import { APP_ORIGIN, defaultSession, lockDown, lockNavigation, registerSchemes, serveRenderer } from './security/session'
 import { BackupService } from './services/backup'
 import { createHandlers } from './services/handlers'
+import { currentPosition } from './services/location'
 import { Repository } from './services/repository'
 
 registerSchemes()
@@ -61,6 +62,7 @@ function start(): void {
   const calc = workerCalculator()
   const handlers = createHandlers({
     holder, backup, calc: calc.run, renderPdf, version: app.getVersion(), placesFile: join(app.getAppPath(), 'resources/places.tsv.br'),
+    position: () => currentPosition(),
     clearBrowserData: async () => {
       await defaultSession().clearStorageData()
       await defaultSession().clearCache()

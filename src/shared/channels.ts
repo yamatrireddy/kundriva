@@ -7,7 +7,7 @@ export const CHANNELS = [
   'matching:run', 'matching:list', 'matching:delete',
   'panchang:day', 'panchang:month',
   'sky:now', 'rashifal:day',
-  'places:countries', 'places:search',
+  'places:countries', 'places:search', 'places:current',
   'reports:generate', 'reports:list', 'reports:save', 'reports:delete',
   'rulesets:list', 'rulesets:activate', 'rulesets:import', 'rulesets:exportTemplate', 'rulesets:delete',
   'settings:get', 'settings:update',

@@ -34,7 +34,7 @@ export const RashiIcon = ({ sign, detail = false, className = 'size-7' }: { sign
 export const Rashi = ({ sign, children }: { sign: number; children?: ReactNode }) => <span className="inline-flex items-center gap-1.5 whitespace-nowrap"><RashiIcon sign={sign} /><span>{children ?? SIGNS[sign]}</span></span>
 
 /** The three signs people ask for first, each on its own emblem. */
-export function SignCards({ cards, className = '' }: { cards: { label: string; sign: number; detail: string }[]; className?: string }) {
+export function SignCards({ cards, className = '' }: { cards: { label: string; sign: number; /** Name in another language. */ name?: string; detail: string }[]; className?: string }) {
   return (
     <dl aria-label="Main signs" className={`grid gap-4 sm:grid-cols-3 ${className}`}>
       {cards.map((c) => (
@@ -43,7 +43,7 @@ export function SignCards({ cards, className = '' }: { cards: { label: string; s
             <svg viewBox="0 0 100 100" className="spin-slow absolute inset-0 fill-none stroke-current"><circle cx="50" cy="50" r="47" strokeWidth="2" strokeDasharray="44 9.200 6 14.640" /><circle cx="50" cy="50" r="41" strokeDasharray="1.500 5" strokeWidth="3" opacity=".5" /></svg>
             <RashiIcon sign={c.sign} detail className="size-[74px]" />
           </span>
-          <div className="min-w-0"><dt className="text-sm text-muted">{c.label}</dt><dd><span className="glow block font-display text-xl leading-tight font-semibold">{SIGNS[c.sign]}</span><span className="block text-sm text-muted">{SIGNS_EN[c.sign]}, {c.detail}</span></dd></div>
+          <div className="min-w-0"><dt className="text-sm text-muted">{c.label}</dt><dd><span className="glow block font-display text-xl leading-tight font-semibold">{c.name ?? SIGNS[c.sign]}</span><span className="block text-sm text-muted">{SIGNS_EN[c.sign]}, {c.detail}</span></dd></div>
         </div>
       ))}
     </dl>

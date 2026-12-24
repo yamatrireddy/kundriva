@@ -3,14 +3,16 @@ import { brotliDecompressSync } from 'node:zlib'
 import { localToUtc } from '@engine/astro/time'
 import type { GeoLocation } from '@engine/astro/sidereal'
 import type { CalcConfig, PanchangConfig } from '@engine/config'
-import { calculatePanchang, monthSummary, NoSunriseError, panchangAt } from '@engine/panchang'
+import { birthCalendar, calendarMonth, languageConfig } from '@engine/calendar'
+import type { CalendarId, Lang } from '@engine/i18n/names'
+import { calculatePanchang, NoSunriseError, panchangAt } from '@engine/panchang'
 import { DAY_MS } from '@engine/astro/math'
 import { buildKundali, computeChart, planetIn, type RawChart } from '@engine/vedic/kundali'
 import { analyseVedic, sadeSati } from '@engine/vedic/analysis'
 import { matchKundalis } from '@engine/matching/ashtakoota'
 import { tajikaYear } from '@engine/varshphal/tajika'
 import { rashifal } from '@engine/rashifal'
-import { parsePlaces, searchPlaces, type PlaceIndex } from '@engine/places'
+import { nearestPlace, parsePlaces, searchPlaces, type PlaceIndex } from '@engine/places'
 
 export interface BirthMoment extends GeoLocation {
   birthDate: string
@@ -26,15 +28,16 @@ const places = (file: string) => (placeIndex ??= parsePlaces(brotliDecompressSyn
 export const tasks = {
   chart: (p: { birth: BirthMoment; cfg: CalcConfig }) => computeChart(localToUtc(p.birth.birthDate, p.birth.birthTime, p.birth.timezone).ms, p.birth, p.cfg),
   sky: (p: { utc: number; loc: GeoLocation; cfg: CalcConfig }) => computeChart(p.utc, p.loc, p.cfg),
-  vedic(p: { raw: RawChart; cfg: PanchangConfig }) {
+  vedic(p: { raw: RawChart; cfg: PanchangConfig; lang: Lang; timezone: string; loc: GeoLocation }) {
     const k = buildKundali(p.raw)
     return {
       birthPanchang: panchangAt(k.utc, p.cfg),
-      analysis: analyseVedic(k),
+      birthCalendar: birthCalendar(k.utc, p.timezone, p.loc, languageConfig(p.lang, p.cfg)),
+      analysis: analyseVedic(k, p.lang),
       sadeSati: sadeSati(planetIn(k, 'Moon').sign, k.utc, k.utc + 100 * 365.25 * DAY_MS, p.cfg.ayanamsa),
     }
   },
-  match: (p: { groom: RawChart; bride: RawChart }) => matchKundalis(buildKundali(p.groom), buildKundali(p.bride)),
+  match: (p: { groom: RawChart; bride: RawChart }) => matchKundalis(buildKundali(p.groom), buildKundali(p.bride), Date.now()),
   tajika: (p: { raw: RawChart; age: number; loc: GeoLocation; cfg: CalcConfig }) => tajikaYear(buildKundali(p.raw), p.age, p.loc, p.cfg),
   panchang(p: { date: string; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) {
     try {
@@ -56,9 +59,10 @@ export const tasks = {
       throw e
     }
   },
-  panchangMonth: (p: { year: number; month: number; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) =>
-    monthSummary(p.year, p.month, p.timezone, p.loc, p.cfg),
+  panchangMonth: (p: { calendar: CalendarId; year: number; month: number; timezone: string; loc: GeoLocation; cfg: PanchangConfig }) =>
+    calendarMonth(p.calendar, p.year, p.month, p.timezone, p.loc, p.cfg),
   countries: (p: { file: string }) => [...places(p.file).countries].sort((a, b) => a.name.localeCompare(b.name)),
+  nearest: (p: GeoLocation & { file: string }) => nearestPlace(places(p.file), p.latitude, p.longitude),
   places: (p: { file: string; query: string; country?: string }) => searchPlaces(places(p.file), p.query, p.country),
 }
 

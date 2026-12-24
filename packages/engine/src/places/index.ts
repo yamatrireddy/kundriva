@@ -61,10 +61,24 @@ export function searchPlaces(ix: PlaceIndex, query: string, countryCode?: string
   let found = find(ix, q, within, country, limit)
   const words = q.split(' ')
   for (let n = words.length - 1; n > 0 && !found.length; n--) found = find(ix, words.slice(0, n).join(' '), [words.slice(n).join(' '), ...within], country, limit)
-  return found.map((e) => {
-    const c = ix.countries[e.country]!.name
-    const region = ix.regions[e.region]!
-    const parts = [e.name, region, c].filter((x, i, all) => x && all.indexOf(x) === i)
-    return { name: e.name, region, country: c, placeName: parts.join(', ').slice(0, 120), latitude: e.lat, longitude: e.lon, timezone: ix.zones[e.zone]! }
-  })
+  return found.map((e) => describe(ix, e))
+}
+
+function describe(ix: PlaceIndex, e: Entry): FoundPlace {
+  const c = ix.countries[e.country]!.name
+  const region = ix.regions[e.region]!
+  const parts = [e.name, region, c].filter((x, i, all) => x && all.indexOf(x) === i)
+  return { name: e.name, region, country: c, placeName: parts.join(', ').slice(0, 120), latitude: e.lat, longitude: e.lon, timezone: ix.zones[e.zone]! }
+}
+
+const RAD = Math.PI / 180
+/** The listed place closest to a position, or null when none is within `limitKm`. */
+export function nearestPlace(ix: PlaceIndex, latitude: number, longitude: number, limitKm = 100): FoundPlace | null {
+  let best: Entry | null = null
+  let least = Math.sin((limitKm / 6371) / 2) ** 2
+  for (const e of ix.entries) {
+    const h = Math.sin(((e.lat - latitude) * RAD) / 2) ** 2 + Math.cos(latitude * RAD) * Math.cos(e.lat * RAD) * Math.sin(((e.lon - longitude) * RAD) / 2) ** 2
+    if (h < least) { least = h; best = e }
+  }
+  return best && describe(ix, best)
 }

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { DEFAULT_SETTINGS, type Profile, type Settings } from '@shared/contracts'
+import { DEFAULT_SETTINGS, type Place, type Profile, type Settings } from '@shared/contracts'
 import { call } from './api'
 
 export type Route = 'dashboard' | 'generate' | 'matching' | 'lalkitab' | 'vedic' | 'panchang' | 'rashifal' | 'dasha' | 'varshphal' | 'profiles' | 'reports' | 'settings'
@@ -17,6 +17,7 @@ interface State {
   editing: Profile | null
   settings: Settings
   ready: boolean
+  locating: boolean
   toasts: Toast[]
   go: (route: Route, profileId?: string) => void
   edit: (p: Profile) => void
@@ -24,6 +25,8 @@ interface State {
   load: () => Promise<void>
   refreshProfiles: () => Promise<void>
   saveSettings: (patch: Partial<Settings>) => Promise<void>
+  /** Makes the current location the default place. `quiet` is for the start of the app, where a failure keeps the saved place. */
+  locate: (quiet?: boolean) => Promise<Place | null>
   notify: (text: string, tone?: Toast['tone']) => void
   dismiss: (id: number) => void
   /** Run an action and show any failure to the user. */
@@ -32,7 +35,7 @@ interface State {
 
 let toastId = 0
 export const useApp = create<State>((set, get) => ({
-  route: 'dashboard', profiles: [], profileId: null, editing: null, settings: DEFAULT_SETTINGS, ready: false, toasts: [],
+  route: 'dashboard', profiles: [], profileId: null, editing: null, settings: DEFAULT_SETTINGS, ready: false, locating: false, toasts: [],
   go: (route, profileId) => set((s) => ({ route, editing: null, profileId: profileId ?? s.profileId })),
   edit: (p) => set({ route: 'generate', editing: p }),
   select: (profileId) => set({ profileId }),
@@ -46,6 +49,25 @@ export const useApp = create<State>((set, get) => ({
   },
   saveSettings: async (patch) => {
     await get().attempt(async () => set({ settings: await call('settings:update', patch) }))
+  },
+  locate: async (quiet = false) => {
+    if (get().locating) return null
+    set({ locating: true })
+    try {
+      const place = await call('places:current')
+      // A place chosen by hand in the meantime is kept.
+      if (quiet && !get().settings.followLocation) return null
+      const before = get().settings
+      if (before.followLocation && JSON.stringify(before.place) === JSON.stringify(place)) { if (!quiet) get().notify(`Your place is ${place.placeName}.`); return place }
+      set({ settings: await call('settings:update', { place, followLocation: true }) })
+      get().notify(`Your place is now ${place.placeName}.`)
+      return place
+    } catch (e) {
+      if (!quiet) get().notify(e instanceof Error ? e.message : String(e), 'error')
+      return null
+    } finally {
+      set({ locating: false })
+    }
   },
   notify: (text, tone = 'info') => {
     const id = ++toastId

@@ -2,6 +2,7 @@ import type { Panchang } from '@engine/panchang'
 import type { Graha } from '@engine/astro/ephemeris'
 import type { SignReading } from '@engine/rashifal'
 import type { DashaPeriod } from '@engine/dasha/vimshottari'
+import { NAMES, type Lang } from '@engine/i18n/names'
 import { GRAHA_NAMES, SIGNS, SIGNS_EN } from '@engine/names'
 import { toLocal } from '@engine/astro/time'
 
@@ -44,6 +45,15 @@ export const dayLine = (p: Panchang, now: number | null) =>
 export const birthLine = (k: { ascendantSign: number; moonSign: number; star: string }) =>
   `The rising sign is ${sign(k.ascendantSign)}. By tradition it describes the person and their outlook. The Moon, which stands for the mind and feelings, is in ${sign(k.moonSign)}. The birth star is ${k.star}.`
 
+/** The same line in the language of the Kundali, to be read. The voice speaks English. */
+export function birthLineIn(lang: Lang, k: { ascendantSign: number; moonSign: number; star: number }): string {
+  const { signs, nakshatras } = NAMES[lang]
+  const [rising, moon, star] = [signs[k.ascendantSign]!, signs[k.moonSign]!, nakshatras[k.star]!]
+  if (lang === 'hi') return `लग्न राशि ${rising} है। परंपरा में यह व्यक्ति और उसके दृष्टिकोण को दर्शाती है। चंद्र, जो मन और भावनाओं का प्रतीक है, ${moon} राशि में है। जन्म नक्षत्र ${star} है।`
+  if (lang === 'te') return `లగ్న రాశి ${rising}. సంప్రదాయం ప్రకారం ఇది వ్యక్తిని, వారి దృక్పథాన్ని తెలుపుతుంది. మనస్సుకు, భావాలకు ప్రతీక అయిన చంద్రుని రాశి ${moon}. జన్మ నక్షత్రం ${star}.`
+  return birthLine({ ...k, star })
+}
+
 export function periodLine([maha, antar]: DashaPeriod[], tz: string): string | null {
   if (!maha) return null
   return `The main life period now belongs to ${planet(maha.lord)}, until ${monthOf(maha.end, tz)}.${antar ? ` The smaller period inside it belongs to ${planet(antar.lord)}, until ${monthOf(antar.end, tz)}.` : ''}`
@@ -51,6 +61,9 @@ export function periodLine([maha, antar]: DashaPeriod[], tz: string): string | n
 
 export const matchLine = (a: string, b: string, total: number) =>
   `${a} and ${b} score ${total} out of 36. ${total >= 18 ? 'That meets' : 'That is below'} the traditional minimum of 18. The score compares only their Moon signs and birth stars.`
+
+export const nameMatchLine = (a: string, b: string, total: number) =>
+  `${a} and ${b} score ${total} out of 36 by their names. ${total >= 18 ? 'That meets' : 'That is below'} the traditional minimum of 18. The first syllable of each name stands for a Moon sign and a star.`
 
 export const scoreWord = (score: number) => ['A day to go slowly', 'A day for care', 'A mixed day', 'A good day', 'A very good day'][score - 1]!
 export const rashifalLine = (r: SignReading, day = 'Today') =>

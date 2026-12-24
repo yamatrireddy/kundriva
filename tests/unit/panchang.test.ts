@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import data from '../../packages/engine/src/panchang/validation.json'
-import { calculatePanchang, monthSummary, NoSunriseError } from '@engine/panchang/index'
+import { calendarMonth } from '@engine/calendar'
+import { calculatePanchang, NoSunriseError } from '@engine/panchang/index'
 import { DEFAULT_PANCHANG } from '@engine/config'
 import { localToUtc } from '@engine/astro/time'
 
@@ -60,8 +61,8 @@ describe('panchang structure', () => {
     expect(() => calculatePanchang('2024-12-21', 'Arctic/Longyearbyen', { latitude: 78.2, longitude: 15.6 }, amanta)).toThrow(NoSunriseError)
   })
   it('summarises a month', () => {
-    const m = monthSummary(2024, 2, tz, delhi, amanta)
+    const m = calendarMonth('telugu', 2024, 2, tz, delhi, amanta)
     expect(m).toHaveLength(29)
-    expect(m[23]!.tithi).toBe('Purnima') // 24 Feb 2024
+    expect(m[23]!.lunar!.tithi).toBe(14) // 24 Feb 2024
   })
 })

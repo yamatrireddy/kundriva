@@ -1,5 +1,5 @@
 import type { Graha } from '../astro/ephemeris'
-import { GRAHA_ABBR } from '../names'
+import { NAMES, type Lang } from '../i18n/names'
 
 export type ChartStyle = 'north' | 'south'
 export interface ChartItem {
@@ -24,7 +24,7 @@ const SOUTH: [number, number][] = [[1, 0], [2, 0], [3, 0], [3, 1], [3, 2], [3, 3
  * Layout shared by the on-screen charts and the PDF reports.
  * `ascSign` is the sign (0-11) in the first house. Pass `null` for Lal Kitab, where Aries is always first.
  */
-export function chartDrawing(style: ChartStyle, ascSign: number | null, items: ChartItem[]): ChartDrawing {
+export function chartDrawing(style: ChartStyle, ascSign: number | null, items: ChartItem[], lang: Lang = 'en'): ChartDrawing {
   const asc = ascSign ?? 0
   const labels: ChartLabel[] = []
   const place = (list: ChartItem[], cx: number, cy: number, perRow: number) => {
@@ -35,7 +35,7 @@ export function chartDrawing(style: ChartStyle, ascSign: number | null, items: C
       const inRow = Math.min(perRow, list.length - row * perRow)
       labels.push({
         x: cx + ((i % perRow) - (inRow - 1) / 2) * 29, y: cy + (row - (rows - 1) / 2) * gap,
-        text: GRAHA_ABBR[it.graha] + (it.retrograde ? '\u1d3f' : ''), kind: 'planet', graha: it.graha,
+        text: NAMES[lang].abbr[it.graha] + (it.retrograde ? '\u1d3f' : ''), kind: 'planet', graha: it.graha,
       })
     })
   }
@@ -49,7 +49,7 @@ export function chartDrawing(style: ChartStyle, ascSign: number | null, items: C
     } else {
       const [c, r] = SOUTH[sign]!
       labels.push({ x: c * 100 + 14, y: r * 100 + 14, text: String(sign + 1), kind: 'sign' })
-      if (house === 1) labels.push({ x: c * 100 + 80, y: r * 100 + 14, text: 'Asc', kind: 'lagna' })
+      if (house === 1) labels.push({ x: c * 100 + 80, y: r * 100 + 14, text: { en: 'Asc', hi: 'लग्न', te: 'లగ్నం' }[lang], kind: 'lagna' })
       place(list, c * 100 + 50, r * 100 + 58, 3)
     }
   }

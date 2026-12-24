@@ -1,9 +1,15 @@
 import { mod } from '../astro/math'
 import type { Graha } from '../astro/ephemeris'
-import { GRAHA_NAMES, NAKSHATRAS, SIGN_LORDS, SIGNS, nakshatraOf, padaOf } from '../names'
+import { GRAHA_NAMES, NAKSHATRAS, SIGN_LORDS, SIGNS } from '../names'
 import { relation, type Relation } from '../vedic/tables'
 import { mangalDosha, type Finding } from '../vedic/analysis'
 import { planetIn, type Kundali } from '../vedic/kundali'
+import { moonData, type MoonData } from './moon'
+import { dasaCheck, kujaCheck, papaCheck, porutham, signVashya, type DasaCheck, type KujaCheck, type PapaCheck, type PoruthamResult } from './porutham'
+import { GANA_OF_NAKSHATRA, GANAS, YONI_OF_NAKSHATRA, YONI_POINTS, YONIS } from './stars'
+
+export { moonData, type MoonData }
+export { YONI_POINTS, YONIS }
 
 const VARNAS = ['Shudra', 'Vaishya', 'Kshatriya', 'Brahmin']
 const VARNA_OF_ELEMENT = [2, 1, 0, 3] // fire, earth, air, water
@@ -17,27 +23,6 @@ const VASHYA_POINTS = [
   [1, 1, 1, 0, 2],
 ]
 
-export const YONIS = ['Horse', 'Elephant', 'Sheep', 'Serpent', 'Dog', 'Cat', 'Rat', 'Cow', 'Buffalo', 'Tiger', 'Deer', 'Monkey', 'Mongoose', 'Lion']
-const YONI_OF_NAKSHATRA = [0, 1, 2, 3, 3, 4, 5, 2, 5, 6, 6, 7, 8, 9, 8, 9, 10, 10, 4, 11, 12, 11, 13, 0, 13, 7, 1]
-export const YONI_POINTS = [
-  [4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1],
-  [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0],
-  [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1],
-  [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2],
-  [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1],
-  [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1],
-  [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2],
-  [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1],
-  [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1],
-  [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1],
-  [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1],
-  [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2],
-  [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2],
-  [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4],
-]
-
-const GANAS = ['Deva', 'Manushya', 'Rakshasa']
-const GANA_OF_NAKSHATRA = [0, 1, 2, 1, 0, 1, 0, 0, 2, 2, 1, 1, 0, 2, 0, 2, 0, 2, 2, 1, 1, 0, 2, 2, 1, 1, 0]
 /** Rows: groom. Columns: bride. */
 const GANA_POINTS = [[6, 6, 1], [5, 6, 0], [1, 0, 6]]
 
@@ -45,12 +30,6 @@ const NADIS = ['Adi', 'Madhya', 'Antya']
 const NADI_CYCLE = [0, 1, 2, 2, 1, 0]
 const TARAS = ['Janma', 'Sampat', 'Vipat', 'Kshema', 'Pratyari', 'Sadhaka', 'Vadha', 'Mitra', 'Ati Mitra']
 
-export interface MoonData {
-  sign: number
-  degree: number
-  nakshatra: number
-  pada: number
-}
 export interface Koota {
   id: string
   name: string
@@ -67,6 +46,10 @@ export interface MatchResult {
   verdict: string
   /** Traditional exceptions that apply. They are reported and never change the score. */
   notes: string[]
+  /** The same score with Vashya taken from pairs of signs, as LifeSign does. Absent from matches saved by older versions. */
+  bySigns?: { vashya: number; total: number }
+  /** The ten poruthams by both southern methods. Absent from matches saved by older versions. */
+  south?: { kerala: PoruthamResult; tamil: PoruthamResult }
 }
 
 function vashyaGroup(m: MoonData): number {
@@ -85,11 +68,6 @@ function maitri(a: Graha, b: Graha): number {
   const rank: Record<Relation, number> = { friend: 2, neutral: 1, enemy: 0 }
   const [lo, hi] = [rank[relation(a, b)], rank[relation(b, a)]].sort() as [number, number]
   return ({ '22': 5, '12': 4, '11': 3, '02': 1, '01': 0.5, '00': 0 } as Record<string, number>)[`${lo}${hi}`]!
-}
-
-export function moonData(longitude: number): MoonData {
-  const sign = Math.floor(longitude / 30)
-  return { sign, degree: longitude - sign * 30, nakshatra: nakshatraOf(longitude), pada: padaOf(longitude) }
 }
 
 export function ashtakoota(groom: MoonData, bride: MoonData): MatchResult {
@@ -124,17 +102,25 @@ export function ashtakoota(groom: MoonData, bride: MoonData): MatchResult {
 
   const total = kootas.reduce((s, k) => s + k.score, 0)
   const verdict = total < 18 ? 'Below the traditional minimum of 18' : total < 25 ? 'Acceptable match' : total < 33 ? 'Good match' : 'Excellent match'
-  return { kootas, total, max: 36, verdict, notes }
+  const vashya = signVashya(groom.sign, bride.sign)
+  return {
+    kootas, total, max: 36, verdict, notes,
+    bySigns: { vashya, total: total - kootas.find((k) => k.id === 'vashya')!.score + vashya },
+    south: { kerala: porutham('kerala', groom, bride), tamil: porutham('tamil', groom, bride) },
+  }
 }
 
 export interface KundaliMatch extends MatchResult {
   mangal: { groom: Finding; bride: Finding; summary: string }
+  /** Checks LifeSign adds from the full charts. Absent from matches saved by older versions. */
+  checks?: { kuja: KujaCheck[]; papa: PapaCheck; dasa: DasaCheck }
 }
 
-export function matchKundalis(groom: Kundali, bride: Kundali): KundaliMatch {
+/** `at` decides which mahadashas are compared: those running then. */
+export function matchKundalis(groom: Kundali, bride: Kundali, at = Math.max(groom.utc, bride.utc)): KundaliMatch {
   const [g, b] = [mangalDosha(groom), mangalDosha(bride)]
   const summary = g.present && b.present ? 'Mangal Dosha is present in both charts, which is traditionally considered balanced.'
     : g.present || b.present ? `Mangal Dosha is present only in the ${g.present ? 'groom' : 'bride'}'s chart. Traditional practice advises a closer look.`
       : 'Mangal Dosha is absent from both charts.'
-  return { ...ashtakoota(moonData(planetIn(groom, 'Moon').longitude), moonData(planetIn(bride, 'Moon').longitude)), mangal: { groom: g, bride: b, summary } }
+  return { ...ashtakoota(moonData(planetIn(groom, 'Moon').longitude), moonData(planetIn(bride, 'Moon').longitude)), mangal: { groom: g, bride: b, summary }, checks: { kuja: kujaCheck(groom, bride), papa: papaCheck(groom, bride), dasa: dasaCheck(groom, bride, at) } }
 }

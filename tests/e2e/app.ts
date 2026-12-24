@@ -9,7 +9,7 @@ export interface Running { app: ElectronApplication; page: Page; dir: string; re
 export const test = base.extend<object, { run: Running }>({
   run: [async ({}, use) => {
     const dir = mkdtempSync(join(tmpdir(), 'kundriva-e2e-'))
-    const env = { ...process.env, KUNDRIVA_DATA_DIR: join(dir, 'data') } as Record<string, string>
+    const env = { ...process.env, KUNDRIVA_DATA_DIR: join(dir, 'data'), KUNDRIVA_LOCATION: 'off' } as Record<string, string>
     const launch = async () => {
       const app = await _electron.launch({ args: ['--disable-speech-synthesis-api', '--mute-audio', '.'], env })
       const page = await app.firstWindow()

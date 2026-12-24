@@ -113,6 +113,7 @@ export function App() {
   useNarration(entered, welcomed)
   useCommands(entered)
   usePageKeys()
+  useEffect(() => { if (entered && useApp.getState().settings.followLocation) void useApp.getState().locate(true) }, [entered])
   const Page = NAV.find((n) => n.id === route)!.page
   return (
     <div className={`flex h-full flex-col ${entered ? 'scrim' : ''}`}>

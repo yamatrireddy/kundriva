@@ -109,7 +109,7 @@ export class Repository {
   // Matching
   saveMatch(groomId: string, brideId: string, hash: string, total: number, result: unknown): string {
     const r = this.db.prepare(`INSERT INTO matching_results VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (groom_id, bride_id, input_hash) DO UPDATE SET created_at = excluded.created_at RETURNING id`)
+      ON CONFLICT (groom_id, bride_id, input_hash) DO UPDATE SET total = excluded.total, result_json = excluded.result_json, created_at = excluded.created_at RETURNING id`)
       .get(randomUUID(), groomId, brideId, hash, total, JSON.stringify(result), Date.now()) as { id: string }
     return r.id
   }
@@ -219,6 +219,8 @@ export class Repository {
       const parsed = field?.safeParse(JSON.parse(v))
       if (parsed?.success) out[key] = parsed.data
     }
+    // A place chosen before the app could find it by itself is kept.
+    if (rows.some((r) => r.key === 'place') && !rows.some((r) => r.key === 'followLocation')) out['followLocation'] = false
     return out as Settings
   }
   updateSettings(patch: Partial<Settings>): Settings {

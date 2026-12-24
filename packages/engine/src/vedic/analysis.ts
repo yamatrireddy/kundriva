@@ -3,9 +3,11 @@ import type { Graha } from '../astro/ephemeris'
 import type { AyanamsaId } from '../astro/ayanamsa'
 import { siderealBody } from '../astro/sidereal'
 import { chartProvider } from '../config'
-import { GRAHA_NAMES, nakshatraOf, NAKSHATRAS, SIGN_LORDS, SIGNS } from '../names'
+import type { Lang } from '../i18n/names'
+import { PHRASES } from '../i18n/phrases'
+import { nakshatraOf, SIGN_LORDS } from '../names'
 import { countHouse, planetIn, type Kundali } from './kundali'
-import { ASPECTS, BHAVA, KARAKA } from './tables'
+import { ASPECTS } from './tables'
 
 export interface Finding {
   id: string
@@ -25,86 +27,71 @@ export interface VedicAnalysis {
   doshas: Finding[]
 }
 
-const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`
 const KENDRA = [1, 4, 7, 10]
 const MANGAL_HOUSES = [1, 2, 4, 7, 8, 12]
-const KAAL_SARP = ['Anant', 'Kulik', 'Vasuki', 'Shankhpal', 'Padma', 'Mahapadma', 'Takshak', 'Karkotak', 'Shankhachud', 'Ghatak', 'Vishdhar', 'Sheshnag']
 
 export function aspectsSign(k: Kundali, from: Graha, sign: number): boolean {
   return (ASPECTS[from] ?? [7]).includes(countHouse(planetIn(k, from).sign, sign))
 }
 
-export function mangalDosha(k: Kundali): Finding {
+export function mangalDosha(k: Kundali, lang: Lang = 'en'): Finding {
+  const say = PHRASES[lang].mangal
   const mars = planetIn(k, 'Mars')
-  const refs = [['Lagna', k.ascendantSign], ['Chandra', planetIn(k, 'Moon').sign], ['Shukra', planetIn(k, 'Venus').sign]] as const
-  const hits = refs.map(([label, sign]) => ({ label, house: countHouse(sign, mars.sign) })).filter((h) => MANGAL_HOUSES.includes(h.house))
+  const refs = [['lagna', k.ascendantSign], ['moon', planetIn(k, 'Moon').sign], ['venus', planetIn(k, 'Venus').sign]] as const
+  const hits = refs.map(([from, sign]) => ({ from, house: countHouse(sign, mars.sign) })).filter((h) => MANGAL_HOUSES.includes(h.house))
   const mitigations: string[] = []
-  if (mars.dignity === 'own' || mars.dignity === 'moolatrikona' || mars.dignity === 'exalted') mitigations.push(`Mangal is ${mars.dignity === 'exalted' ? 'exalted' : 'in its own sign'}`)
-  if (planetIn(k, 'Jupiter').sign === mars.sign) mitigations.push('Mangal is joined by Guru')
-  else if (aspectsSign(k, 'Jupiter', mars.sign)) mitigations.push('Mangal is aspected by Guru')
+  if (mars.dignity === 'own' || mars.dignity === 'moolatrikona' || mars.dignity === 'exalted') mitigations.push(mars.dignity === 'exalted' ? say.exalted : say.own)
+  if (planetIn(k, 'Jupiter').sign === mars.sign) mitigations.push(say.joined)
+  else if (aspectsSign(k, 'Jupiter', mars.sign)) mitigations.push(say.aspected)
   const present = hits.length > 0
-  return {
-    id: 'mangal', name: 'Mangal Dosha', present,
-    detail: present
-      ? `Mangal falls in the ${hits.map((h) => `${ordinal(h.house)} from ${h.label === 'Lagna' ? 'the Lagna' : h.label}`).join(', ')}.${hits.some((h) => h.label === 'Lagna') ? '' : ' It does not arise from the Lagna, which most authorities weigh highest.'}`
-      : 'Mangal is outside houses 1, 2, 4, 7, 8 and 12 from the Lagna, Chandra and Shukra.',
-    mitigations: present ? mitigations : [],
-  }
+  return { id: 'mangal', name: say.name, present, detail: present ? say.present(hits, hits.some((h) => h.from === 'lagna')) : say.absent, mitigations: present ? mitigations : [] }
 }
 
-function kaalSarp(k: Kundali): Finding {
+function kaalSarp(k: Kundali, lang: Lang): Finding {
+  const say = PHRASES[lang].kaalSarp
   const rahu = planetIn(k, 'Rahu')
   const arcs = k.planets.filter((p) => p.graha !== 'Rahu' && p.graha !== 'Ketu').map((p) => norm360(p.longitude - rahu.longitude))
   const present = arcs.every((a) => a < 180) || arcs.every((a) => a > 180)
-  return {
-    id: 'kaalsarp', name: 'Kaal Sarp Dosha', present, mitigations: [],
-    detail: present ? `All seven planets lie on one side of the Rahu-Ketu axis (${KAAL_SARP[rahu.house - 1]} type).` : 'Planets lie on both sides of the Rahu-Ketu axis.',
-  }
+  return { id: 'kaalsarp', name: say.name, present, mitigations: [], detail: present ? say.present(say.types[rahu.house - 1]!) : say.absent }
 }
 
-export function analyseVedic(k: Kundali): VedicAnalysis {
+export function analyseVedic(k: Kundali, lang: Lang = 'en'): VedicAnalysis {
+  const say = PHRASES[lang]
   const P = (g: Graha) => planetIn(k, g)
   const moon = P('Moon')
   const fromMoon = (g: Graha) => countHouse(moon.sign, P(g).sign)
   const y = (id: string, name: string, present: boolean, detail: string): Finding => ({ id, name, present, detail, mitigations: [] })
 
-  const mahapurusha = ([['Mars', 'Ruchaka'], ['Mercury', 'Bhadra'], ['Jupiter', 'Hamsa'], ['Venus', 'Malavya'], ['Saturn', 'Shasha']] as const).map(([g, name]) => {
+  const mahapurusha = ([['Mars', 'ruchaka'], ['Mercury', 'bhadra'], ['Jupiter', 'hamsa'], ['Venus', 'malavya'], ['Saturn', 'shasha']] as const).map(([g, id], i) => {
     const p = P(g)
-    return y(name.toLowerCase(), `${name} Yoga`, KENDRA.includes(p.house) && p.dignity !== null && p.dignity !== 'debilitated',
-      `${GRAHA_NAMES[g]} is in the ${ordinal(p.house)} house in ${SIGNS[p.sign]}. This yoga needs it in its own or exaltation sign in a kendra.`)
+    return y(id, say.mahapurusha.names[i]!, KENDRA.includes(p.house) && p.dignity !== null && p.dignity !== 'debilitated', say.mahapurusha.detail(g, p.house, p.sign))
   })
   const flanks = k.planets.filter((p) => !['Sun', 'Moon', 'Rahu', 'Ketu'].includes(p.graha) && [2, 12].includes(countHouse(moon.sign, p.sign)))
   const node = (['Rahu', 'Ketu'] as const)
   const eclipsed = (['Sun', 'Moon'] as const).filter((g) => node.some((n) => P(n).sign === P(g).sign))
-  const gandmool = [0, 8, 9, 17, 18, 26].includes(nakshatraOf(moon.longitude))
+  const star = nakshatraOf(moon.longitude)
+  const joined = P('Sun').sign === P('Mercury').sign
 
   return {
     readings: k.planets.map((p) => {
-      const [bhava, topic] = BHAVA[p.house - 1]!
-      const state = [
-        p.dignity === 'exalted' ? 'exalted, so its results come strongly' : p.dignity === 'debilitated' ? 'debilitated, so its results ask for extra effort'
-          : p.dignity ? 'in its own sign, so it acts with confidence' : null,
-        p.retrograde ? 'retrograde, turning its energy inward' : null,
-        p.combust ? 'combust, overshadowed by Surya' : null,
-      ].filter(Boolean)
+      const states = [
+        p.dignity === 'exalted' ? say.state.exalted : p.dignity === 'debilitated' ? say.state.debilitated : p.dignity ? say.state.own : null,
+        p.retrograde ? say.state.retrograde : null, p.combust ? say.state.combust : null,
+      ].filter((s) => s !== null)
       const dispositor = SIGN_LORDS[p.sign]!
-      return {
-        graha: p.graha,
-        text: `${GRAHA_NAMES[p.graha]} signifies ${KARAKA[p.graha]}. In the ${ordinal(p.house)} house (${bhava} bhava) it works through ${topic}.` +
-          `${state.length ? ` It is ${state.join('; ')}.` : ''}${dispositor === p.graha ? '' : ` Its dispositor is ${GRAHA_NAMES[dispositor]}, in the ${ordinal(P(dispositor).house)} house.`}`,
-      }
+      return { graha: p.graha, text: say.reading(p.graha, p.house, states, dispositor === p.graha ? null : { graha: dispositor, house: P(dispositor).house }) }
     }),
     yogas: [
-      y('gajakesari', 'Gajakesari Yoga', KENDRA.includes(fromMoon('Jupiter')), `Guru is in the ${ordinal(fromMoon('Jupiter'))} from Chandra. A kendra (1, 4, 7, 10) forms this yoga.`),
-      y('budhaditya', 'Budhaditya Yoga', P('Sun').sign === P('Mercury').sign, P('Sun').sign === P('Mercury').sign ? `Surya and Budha join in ${SIGNS[P('Sun').sign]}${P('Mercury').combust ? ', though Budha is combust' : ''}.` : 'Surya and Budha are in different signs.'),
-      y('chandramangal', 'Chandra-Mangal Yoga', [1, 7].includes(fromMoon('Mars')), `Mangal is in the ${ordinal(fromMoon('Mars'))} from Chandra. Conjunction or opposition forms this yoga.`),
+      y('gajakesari', say.gajakesari.name, KENDRA.includes(fromMoon('Jupiter')), say.gajakesari.detail(fromMoon('Jupiter'))),
+      y('budhaditya', say.budhaditya.name, joined, joined ? say.budhaditya.present(P('Sun').sign, P('Mercury').combust) : say.budhaditya.absent),
+      y('chandramangal', say.chandraMangal.name, [1, 7].includes(fromMoon('Mars')), say.chandraMangal.detail(fromMoon('Mars'))),
       ...mahapurusha,
-      y('kemadruma', 'Kemadruma Yoga', flanks.length === 0, flanks.length ? `Chandra is not isolated: ${flanks.map((p) => GRAHA_NAMES[p.graha]).join(', ')} in the 2nd or 12th from it.` : 'No planet other than Surya and the nodes is in the 2nd or 12th from Chandra.'),
+      y('kemadruma', say.kemadruma.name, flanks.length === 0, flanks.length ? say.kemadruma.absent(flanks.map((p) => p.graha)) : say.kemadruma.present),
     ],
     doshas: [
-      mangalDosha(k), kaalSarp(k),
-      y('grahan', 'Grahan Dosha', eclipsed.length > 0, eclipsed.length ? `${eclipsed.map((g) => GRAHA_NAMES[g]).join(' and ')} shares a sign with a lunar node.` : 'Neither Surya nor Chandra shares a sign with Rahu or Ketu.'),
-      y('gandmool', 'Gand Mool Nakshatra', gandmool, `Chandra is in ${NAKSHATRAS[nakshatraOf(moon.longitude)]}.`),
+      mangalDosha(k, lang), kaalSarp(k, lang),
+      y('grahan', say.grahan.name, eclipsed.length > 0, eclipsed.length ? say.grahan.present(eclipsed) : say.grahan.absent),
+      y('gandmool', say.gandmool.name, [0, 8, 9, 17, 18, 26].includes(star), say.gandmool.detail(star)),
     ],
   }
 }

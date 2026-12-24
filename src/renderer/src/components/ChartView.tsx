@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { create } from 'zustand'
 import { chartDrawing, type ChartItem, type ChartStyle } from '@engine/report/chartGeometry'
+import { NAMES, type Lang } from '@engine/i18n/names'
 import { GRAHA_NAMES } from '@engine/names'
 import { useApp } from '../lib/store'
 import { LargeModel, ViewKeys } from './ModelFrame'
@@ -12,7 +13,7 @@ const KEY = 'chart3d'
 const useMode = create<{ model: boolean }>(() => ({ model: localStorage.getItem(KEY) === '1' }))
 const setModel = (model: boolean) => { localStorage.setItem(KEY, model ? '1' : '0'); useMode.setState({ model }) }
 
-interface Chart { style: ChartStyle; ascSign: number | null; items: ChartItem[]; caption: string }
+interface Chart { style: ChartStyle; ascSign: number | null; items: ChartItem[]; caption: string; lang?: Lang }
 export function ChartView(chart: Chart) {
   const { caption, items } = chart
   const { model } = useMode()
@@ -34,15 +35,15 @@ export function ChartView(chart: Chart) {
   )
 }
 
-function Flat({ style, ascSign, items, spoken }: Chart & { spoken: string }) {
-  const d = chartDrawing(style, ascSign, items)
+function Flat({ style, ascSign, items, spoken, lang = 'en' }: Chart & { spoken: string }) {
+  const d = chartDrawing(style, ascSign, items, lang)
   return (
     <svg viewBox="-2 -2 404 404" role="img" aria-label={spoken} className="chart-glass w-full">
       <g className="stroke-accent" strokeWidth="1.5">{d.lines.map(([x1, y1, x2, y2], i) => <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />)}</g>
       <g textAnchor="middle" dominantBaseline="central">
         {d.labels.map((l, i) => (
           <text key={i} x={l.x} y={l.y} fontSize={l.kind === 'planet' ? 17 : 12} fontWeight={l.kind === 'planet' ? 600 : 400} className={l.kind === 'planet' ? 'fill-ink' : 'fill-gold'}>
-            {l.graha && <title>{GRAHA_NAMES[l.graha]}</title>}{l.text}
+            {l.graha && <title>{NAMES[lang].grahas[l.graha]}</title>}{l.text}
           </text>
         ))}
       </g>

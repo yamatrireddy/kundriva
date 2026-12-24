@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-React renderer (sandboxed)  ->  preload: 42 fixed functions  ->  ipc.ts: sender check + Zod
+React renderer (sandboxed)  ->  preload: 43 fixed functions  ->  ipc.ts: sender check + Zod
                                                                        |
                                          handlers.ts  ->  repository.ts  ->  SQLite
                                               |
@@ -52,7 +52,9 @@ Only irreducible results are stored: positions, angles and Mahadashas. Signs, ho
 | Houses | Whole sign; Sripati midpoints for reference |
 | Divisional charts | Parashari rules, D1 to D60 |
 | Dasha | Vimshottari, 365.25-day or 360-day year |
-| Matching | Ashtakoota. Exceptions are listed but never change the score |
+| Matching | Ashtakoota, and ten poruthams by the Kerala and the Telugu, Tamil and Kannada methods. Exceptions are listed but never change the score |
+| Matching by name | Avakahada syllables give the nakshatra and pada, then the same star matching |
+| Calendars | Amanta or purnimanta lunar months, 60-year cycle, Saka national calendar, festivals by tithi at the time of day each needs |
 | Varshphal | Vedic: sidereal solar return for the birthplace, Muntha, Mudda Dasha. Lal Kitab: 120-year house table |
 
 Swiss Ephemeris was not used: it requires either the AGPL or a paid licence, which would constrain distribution. A provider for it can be added behind `EphemerisProvider`.
@@ -65,11 +67,31 @@ Vedic and Lal Kitab modules never import each other, which a test enforces.
 - Panchang against published New Delhi tithi times, festival dates and intercalary months (`packages/engine/src/panchang/validation.json`).
 - The published chart of independent India (15 August 1947), its Dasha dates, and Saturn's sign entry of January 2023.
 
+- Astro-Vision's published sample reports (`tests/unit/lifesign.test.ts`): a LifeSign 12.5 horoscope (ayanamsa and Lagna within 10 seconds of arc, planets within 2 minutes, sunrise to the minute) and two SoulMate couples (every porutham, ratings of 50, 55 and 60%, 25 of 36, Mars houses, papa points, dasha ends).
+
+### How matching follows LifeSign
+
+Star lists, counts, signs and the one-year dasa sandhi gap come from Astro-Vision's blog where it states them. The rest is inferred from the samples or taken from common tradition:
+
+- The rating is Good 1, Satisfactory 0.5, out of ten. This gives all three printed ratings, but Astro-Vision does not state it.
+- Lord friendships for Kerala are those of Brihat Jataka 2.15. For Tamil they are the natural ones.
+- Stree Deergha in Kerala: above 15 is stated. That 16 to 18 is only Satisfactory rests on one sample.
+- Papa points use equal weights (1-1-1), as in the samples. Totals one apart count as equal, also when the bride's is higher, as in a sample. The blog states a stricter rule.
+- Gun Milan keeps our Vashya table. `bySigns` holds the score with Vashya by pairs of signs, which one sample shows.
+- The words for a rating (below 50, 50 to 69, 70 and above) are ours.
+- A LifeSign 14 sample in Tamil prints an ayanamsa 9 minutes lower for 2010 than ours. LifeSign 12.5 and SoulMate agree with ours, so it was not followed.
+
 ### What needs expert review
+
+- The Hindi and Telugu wording has not been read by a native astrologer.
 
 - The built-in Lal Kitab effects, remedies and debts are an original condensed paraphrase and have not been checked against a printed edition.
 - The Lal Kitab annual table was entered from memory of the published table. Tests prove it is internally consistent (each 12-year block is a Latin square), not that every cell matches a given edition.
 - Gana, Vashya and Yoni points follow one common convention. Regional tables differ slightly.
+
+## Current location
+
+`services/location.ts` runs one fixed PowerShell script that asks the Windows location service, and `nearestPlace` turns the position into a town within 100 km. Only the town is stored. `KUNDRIVA_LOCATION` set to `latitude,longitude` replaces the service, and any other value switches it off, as the end-to-end tests do.
 
 ## Place search
 

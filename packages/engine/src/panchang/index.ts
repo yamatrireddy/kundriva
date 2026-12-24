@@ -67,14 +67,14 @@ export class NoSunriseError extends Error {
 // Mean motions in degrees per day.
 const SUN_RATE = 0.9856474
 const MOON_RATE = 13.1763965
-const ELONG_RATE = MOON_RATE - SUN_RATE
+export const ELONG_RATE = MOON_RATE - SUN_RATE
 
 // Eighth part of the day (0-based) ruled by each period, Sunday first.
 const RAHU = [7, 1, 6, 4, 5, 3, 2]
 const YAMA = [4, 3, 2, 1, 0, 6, 5]
 const GULIKA = [6, 5, 4, 3, 2, 1, 0]
 
-function luminaries(cfg: PanchangConfig) {
+export function luminaries(cfg: PanchangConfig) {
   const p = PROVIDERS[cfg.provider]
   const sun = (t: number) => siderealBody(p, 'Sun', t, cfg.ayanamsa)
   const moon = (t: number) => siderealBody(p, 'Moon', t, cfg.ayanamsa)
@@ -109,6 +109,12 @@ export function lunarMonth(ms: number, cfg: PanchangConfig): LunarMonth {
   return { index, name: `${isAdhika ? 'Adhika ' : ''}${LUNAR_MONTHS[index]}`, isAdhika, amantaIndex, start: Math.round(start), end: Math.round(end) }
 }
 
+/** Years of the eras for a day with this amanta month. Pausha, Magha and Phalguna can fall early in the civil year, before the Chaitra new year. */
+export function eras(year: number, civilMonth: number, amantaIndex: number, yearStart: PanchangConfig['yearStart']) {
+  const shaka = year - 78 - (amantaIndex >= 9 && civilMonth <= 5 ? 1 : 0)
+  return { shaka, vikram: shaka + 135 - (yearStart === 'kartika' && amantaIndex < 7 ? 1 : 0), samvatsara: mod(shaka + 11, 60) }
+}
+
 /** Panchang for a civil date, reckoned from sunrise to the next sunrise. */
 export function calculatePanchang(date: string, timezone: string, location: GeoLocation, cfg: PanchangConfig): Panchang {
   const { p, sun, moon, elong, sum } = luminaries(cfg)
@@ -139,9 +145,7 @@ export function calculatePanchang(date: string, timezone: string, location: GeoL
   const tithi = segments(elong, 12, ELONG_RATE, 30, (i) => TITHIS[i]!, sunrise, nextRise)
   const local = toLocal(sunrise, timezone)
   const m = month.amantaIndex
-  // Pausha, Magha and Phalguna can fall early in the civil year, before the Chaitra new year.
-  const shaka = local.year - 78 - (m >= 9 && local.month <= 5 ? 1 : 0)
-  const vikram = shaka + 135 - (cfg.yearStart === 'kartika' && m < 7 ? 1 : 0)
+  const { shaka, vikram, samvatsara } = eras(local.year, local.month, m, cfg.yearStart)
   const sunSign = signOf(sun(sunrise))
 
   return {
@@ -154,7 +158,7 @@ export function calculatePanchang(date: string, timezone: string, location: GeoL
     karana: segments(elong, 6, ELONG_RATE, 60, karanaName, sunrise, nextRise),
     paksha: tithi[0]!.index < 15 ? 'Shukla' : 'Krishna',
     sunSign: SIGNS[sunSign]!, moonSign: SIGNS[signOf(moon(sunrise))]!,
-    month, shaka, vikram, samvatsara: SAMVATSARAS[mod(shaka + 11, 60)]!,
+    month, shaka, vikram, samvatsara: SAMVATSARAS[samvatsara]!,
     ritu: RITUS[Math.floor(m / 2)]!,
     ayana: sunSign >= 9 || sunSign <= 2 ? 'Uttarayana' : 'Dakshinayana',
     rahuKaal: part(RAHU), yamaganda: part(YAMA), gulika: part(GULIKA),
@@ -169,37 +173,18 @@ export interface BirthPanchang {
   nakshatra: string
   yoga: string
   karana: string
+  /** Places in the name lists, for other languages. */
+  index: { tithi: number; nakshatra: number; yoga: number; karana: number }
 }
 
 /** The Panchang limbs at an exact instant, used for birth details. */
 export function panchangAt(ms: number, cfg: PanchangConfig): BirthPanchang {
   const { moon, elong, sum } = luminaries(cfg)
   const e = elong(ms)
+  const index = { tithi: Math.floor(e / 12), nakshatra: nakshatraOf(moon(ms)), yoga: nakshatraOf(sum(ms)), karana: Math.floor(e / 6) }
   return {
-    tithi: TITHIS[Math.floor(e / 12)]!, paksha: e < 180 ? 'Shukla' : 'Krishna',
-    nakshatra: NAKSHATRAS[nakshatraOf(moon(ms))]!, yoga: YOGAS[nakshatraOf(sum(ms))]!, karana: karanaName(Math.floor(e / 6)),
+    index,
+    tithi: TITHIS[index.tithi]!, paksha: e < 180 ? 'Shukla' : 'Krishna',
+    nakshatra: NAKSHATRAS[index.nakshatra]!, yoga: YOGAS[index.yoga]!, karana: karanaName(index.karana),
   }
-}
-
-export interface DaySummary {
-  date: string
-  tithi: string | null
-  tithiIndex: number | null
-  nakshatra: string | null
-  month: string | null
-}
-
-/** Lightweight month grid: the limbs prevailing at each sunrise. */
-export function monthSummary(year: number, month: number, timezone: string, location: GeoLocation, cfg: PanchangConfig): DaySummary[] {
-  const { p, moon, elong } = luminaries(cfg)
-  const first = `${year}-${String(month).padStart(2, '0')}-01`
-  const count = new Date(Date.UTC(year, month, 0)).getUTCDate()
-  return Array.from({ length: count }, (_, i) => {
-    const date = addDays(first, i)
-    const from = localToUtc(date, '00:00', timezone).ms
-    const { rise } = findRiseSet(p, 'Sun', from, from + DAY_MS, location, cfg.sunrise)
-    if (rise === null) return { date, tithi: null, tithiIndex: null, nakshatra: null, month: null }
-    const t = Math.floor(elong(rise) / 12)
-    return { date, tithi: TITHIS[t]!, tithiIndex: t, nakshatra: NAKSHATRAS[nakshatraOf(moon(rise))]!, month: lunarMonth(rise, cfg).name }
-  })
 }
