@@ -71,6 +71,8 @@ test('the loading screen welcomes the user, opens the app by itself and can be s
   await run.page.reload()
   await expect(run.page.getByRole('progressbar', { name: 'Loading Kundriva' })).toBeVisible()
   await expect(run.page.getByRole('heading', { name: 'Welcome Yamatri' })).toBeVisible()
+  await expect(run.page.getByText('Kundriva', { exact: true }).last()).toBeVisible()
+  await expect(run.page.getByText('I am opening')).toHaveCount(0)
   await expect(run.page.getByRole('button', { name: 'Enter', exact: true })).toHaveCount(0)
   await expect(run.page.getByRole('navigation', { name: 'Main' })).toBeVisible()
   await nav(run.page, 'Settings')

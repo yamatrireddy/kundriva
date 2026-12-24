@@ -2,7 +2,7 @@ import { Gauge } from '../components/SkyDial'
 import { useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import type { ProfileInput } from '@shared/contracts'
-import { BirthFields, useBirthForm } from '../components/BirthFields'
+import { BirthFields, focusFirst, useBirthForm } from '../components/BirthFields'
 import { NEW_PERSON, ProfileSelect, ReportButton } from '../components/ProfileGate'
 import { Plain } from '../components/Plain'
 import { Badge, Button, Field, Input, PageHeader, Panel, Table } from '../components/ui'
@@ -35,7 +35,7 @@ export default function Matching() {
   }
   /** Checks both people before saving either, so a mistake never leaves half a couple behind. */
   const submit = async () => {
-    const read = async (form: UseFormReturn<ProfileInput>) => { let data: ProfileInput | null = null; await form.handleSubmit((d) => { data = d })(); return data as ProfileInput | null }
+    const read = async (form: UseFormReturn<ProfileInput>) => { let data: ProfileInput | null = null; await form.handleSubmit((d) => { data = d }, focusFirst)(); return data as ProfileInput | null }
     const newBride = bride === NEW_PERSON ? await read(brideForm) : undefined
     const newGroom = groom === NEW_PERSON ? await read(groomForm) : undefined
     if (newGroom === null || newBride === null) { say(`The ${[newGroom === null && 'groom', newBride === null && 'bride'].filter(Boolean).join(' and ')} details need attention.`); return }

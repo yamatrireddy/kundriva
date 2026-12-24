@@ -151,7 +151,7 @@
   /* A single control that hovers over the scene. */
   .hud-key { @apply inline-flex size-9 shrink-0 items-center justify-center text-accent transition; border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); border-radius: 9px 0; corner-shape: bevel; background: color-mix(in srgb, var(--panel) 62%, transparent); }
   .hud-key:hover, .hud-key[aria-expanded='true'] { border-color: var(--accent); background: var(--accent-soft); }
-  .search-slot .hud-control { border-radius: 9px 0; corner-shape: bevel; background-color: color-mix(in srgb, var(--field) 72%, transparent); border-color: color-mix(in srgb, var(--accent) 38%, transparent); background-size: 100% 1px, auto; }
+  .search-slot .hud-control { background-color: color-mix(in srgb, var(--field) 72%, transparent); }
   /* Everything that floats: suggestions, calendar, clock and menus. */
   .pop {
     position: fixed; inset: auto; margin: 5px 0; padding: 0; min-width: anchor-size(width); color: var(--ink);
@@ -165,9 +165,12 @@
   .cal-cell:hover { background: var(--accent-soft); }
   .cal-cell[aria-current] { border-color: var(--hot); }
   .cal-cell[aria-pressed='true'], .cal-cell[aria-selected='true'] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .slot-button { @apply absolute inset-y-0 right-0 grid w-10 place-content-center text-accent; }
+  .slot-button { @apply absolute inset-y-px right-px grid w-10 place-content-center text-accent; border-radius: 0 0 9px; corner-shape: bevel; }
   .slot-button:hover { background: var(--accent-soft); }
-  .hud-step { border: 1px solid var(--line); border-bottom-color: var(--accent); background: var(--field); }
+  .hud-step { border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line)); corner-shape: bevel; background: var(--field); }
+  .hud-step:first-child { border-radius: 10px 0 0; }
+  .hud-step:last-child { border-radius: 0 0 10px; }
+  .hud-step + .hud-control { border-radius: 0; background-size: 0, 0, 0, 0, var(--sweep) 2px, 100% 100%, auto; }
   .hud-step:enabled:hover { background: var(--accent-soft); }
   .hud-step:disabled { opacity: 0.5; }
   .dial-core { background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), color-mix(in srgb, var(--accent) 7%, transparent) 26%, transparent 60%); }
@@ -181,6 +184,15 @@
   .spin-fast-back { animation: spin 4s linear infinite reverse; }
   .pulse { animation: pulse 0.9s ease-in-out infinite alternate; transform-origin: center; }
   .wave { animation: wave 0.7s ease-in-out infinite alternate; }
+  .boot-dial { position: relative; display: grid; place-items: center; width: min(40rem, 62vh, 88vw); aspect-ratio: 1; container-type: inline-size; }
+  .boot-dial::before { content: ''; position: absolute; inset: 27%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 26%, transparent), transparent); animation: pulse 1.6s ease-in-out infinite alternate; }
+  .boot-name { @apply font-display font-semibold uppercase text-ink; position: relative; font-size: 6.2cqw; line-height: 1; letter-spacing: 0.16em; padding-left: 0.16em; text-shadow: 0 0 18px var(--glow), 0 0 44px var(--glow); }
+  .boot-ticks { fill: none; stroke: var(--accent); stroke-width: 5; stroke-dasharray: 1 5.004; opacity: 0.5; animation: spin 40s linear infinite reverse; }
+  /* Cells light up one after another behind a bright front edge. */
+  .load-bar { position: relative; width: min(27rem, 72vw); height: 18px; padding: 4px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 9px 0; corner-shape: bevel; background: color-mix(in srgb, var(--field) 80%, transparent); box-shadow: 0 0 18px -5px var(--glow); }
+  .load-fill { position: relative; display: block; height: 100%; overflow: hidden; border-radius: 6px 0; corner-shape: bevel; mask: repeating-linear-gradient(90deg, #000 0 9px, transparent 9px 12px); }
+  .load-fill::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent), var(--accent) calc(100% - 24px), var(--hot) calc(100% - 24px)); width: var(--p); transition: width 0.3s ease-out; }
+  .load-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent), transparent) 0 0 / 30% 100% no-repeat; animation: scan-bar 1.6s linear infinite; }
   /* Loading screen: a graha is dark until its part of the app is ready, then draws its orbit and starts to circle. */
   .graha { fill: none; }
   .graha-path { stroke: var(--accent); opacity: 0.22; stroke-dasharray: 2 6; }
@@ -190,22 +202,28 @@
   .graha-ring { stroke: var(--glow-c); stroke-width: 1.6; opacity: 0.3; }
   .graha[data-lit] .graha-trail { stroke-dashoffset: 0; }
   .graha[data-lit] .graha-turn { animation-play-state: running; }
-  .graha[data-lit] .graha-body { fill: var(--c); stroke: var(--glow-c); stroke-opacity: 1; filter: drop-shadow(0 0 6px var(--glow-c)); }
+  .graha[data-lit] .graha-body { fill: var(--glow-c); stroke: var(--glow-c); stroke-opacity: 1; filter: drop-shadow(0 0 6px var(--glow-c)); }
   .graha[data-lit] .graha-ring { opacity: 1; }
   .glow-core { filter: drop-shadow(0 0 22px var(--glow)); }
   .hud-label { @apply mb-1.5 flex items-center gap-2 font-display text-sm tracking-[0.05em] text-muted; }
   .hud-label::before { content: ''; width: 6px; height: 6px; border: 1px solid var(--accent); transform: rotate(45deg); transition: background 0.15s; }
   div:focus-within > .hud-label { color: var(--accent); }
   div:focus-within > .hud-label::before { background: var(--accent); }
-  /* Data-entry slot: tinted, lit along the base, with a line that sweeps in on focus. */
+  /* Data-entry slot: a small copy of the panel around it, with the same two cut corners and two lit brackets. The base line sweeps in on focus. */
   .hud-control {
-    border: 1px solid var(--line); border-bottom-color: var(--accent); border-radius: 0;
-    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat, var(--field);
-    transition: background-size 0.25s ease-out, border-color 0.15s, box-shadow 0.15s;
+    --lit: var(--accent); --l: linear-gradient(var(--lit), var(--lit)); --sweep: 0%;
+    border: 1px solid color-mix(in srgb, var(--lit) 38%, var(--line)); border-radius: 10px 0; corner-shape: bevel;
+    background:
+      var(--l) 100% 0 / 12px 2px, var(--l) 100% 0 / 2px 12px, var(--l) 0 100% / 12px 2px, var(--l) 0 100% / 2px 12px, var(--l) 0 100% / var(--sweep) 2px,
+      linear-gradient(160deg, color-mix(in srgb, var(--accent) 9%, transparent), transparent 55%) 0 0 / 100% 100%, var(--field);
+    background-repeat: no-repeat; background-origin: border-box;
+    transition: --sweep 0.25s ease-out, border-color 0.15s, box-shadow 0.15s;
   }
-  .hud-control:hover { border-color: var(--accent); }
-  .hud-control:focus { outline: 1px solid var(--accent); outline-offset: 0; border-color: var(--accent); background-size: 100% 2px; box-shadow: 0 0 16px -4px var(--glow); }
-  .hud-control[aria-invalid] { border-color: var(--danger); }
+  .hud-control:hover { border-color: var(--lit); }
+  .hud-control:focus { --sweep: 100%; outline: 1px solid var(--lit); outline-offset: 0; border-color: var(--lit); box-shadow: 0 0 16px -4px var(--glow); }
+  .hud-control[aria-invalid] { --lit: var(--danger); border-color: var(--danger); }
+  /* The cut corner would hide the handle for resizing, so the box grows with its text. */
+  textarea.hud-control { display: block; border-radius: 14px 0; resize: none; field-sizing: content; min-height: 6rem; max-height: 18rem; }
   /* The real select element with a drawn list, so keyboard, typing ahead and screen readers keep working. */
   .hud-select, .hud-select::picker(select) { appearance: base-select; }
   .hud-select { display: flex; align-items: center; gap: 0.75rem; min-height: 2.6rem; overflow: hidden; white-space: nowrap; }
@@ -220,6 +238,8 @@
   kbd { @apply border border-line px-1.5 py-0.5 font-display text-xs text-ink; }
   .scan { animation: spin 1.4s linear infinite; }
 }
+@property --sweep { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes scan-bar { from { background-position: -45% 0; } to { background-position: 145% 0; } }
 @keyframes screen-in { from { opacity: 0; } }
 @keyframes deploy { from { opacity: 0; transform: translateX(calc(var(--in, 1) * -36px)) scale(0.6); } }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 14vh) scale(1.25); } }

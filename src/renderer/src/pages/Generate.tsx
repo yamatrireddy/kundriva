@@ -1,5 +1,5 @@
 import { RELATIONS, type ProfileInput } from '@shared/contracts'
-import { BirthFields, useBirthForm } from '../components/BirthFields'
+import { BirthFields, focusFirst, useBirthForm } from '../components/BirthFields'
 import { Button, control, Field, Input, PageHeader, Panel, Select } from '../components/ui'
 import { call } from '../lib/api'
 import { enterNext } from '../lib/enterNext'
@@ -20,6 +20,7 @@ export default function Generate() {
     await refreshProfiles()
     go('vedic', p.id)
   }), (bad) => {
+    focusFirst(bad)
     const all = Object.values(bad)
     say(`${all.length} ${all.length === 1 ? 'field needs' : 'fields need'} attention. ${all[0]?.message ?? ''}`)
   })

@@ -1,12 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm, type UseFormReturn } from 'react-hook-form'
+import { useForm, type FieldErrors, type UseFormReturn } from 'react-hook-form'
 import { profileInputSchema, type ProfileInput } from '@shared/contracts'
 import { isValidTimezone, localToUtc } from '@engine/astro/time'
 import { DatePicker, TimePicker } from './DatePicker'
 import { PlaceFields } from './PlaceFields'
 import { Field } from './ui'
 
-export const useBirthForm = (defaultValues: ProfileInput) => useForm<ProfileInput>({ resolver: zodResolver(profileInputSchema), defaultValues })
+// The library would focus a wrong field twice, the second time on a timer that can pull a quick typist out of the next field.
+export const useBirthForm = (defaultValues: ProfileInput) => useForm<ProfileInput>({ resolver: zodResolver(profileInputSchema), defaultValues, shouldFocusError: false })
+/** Goes to the first field that needs attention, once and at once. */
+export const focusFirst = (bad: FieldErrors<ProfileInput>) => [bad.name, bad.birthDate, bad.birthTime, bad.notes].find((e) => e?.ref?.focus)?.ref?.focus?.()
 
 /** Date, time and place of birth, shared by Kundali generation and matching. */
 export function BirthFields({ form }: { form: UseFormReturn<ProfileInput> }) {

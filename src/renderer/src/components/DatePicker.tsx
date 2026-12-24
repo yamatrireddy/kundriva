@@ -73,7 +73,7 @@ function Calendar({ value, onPick }: { value: string | null; onPick: (d: string)
   const cell = (key: string, label: string, on: { focus: boolean; chosen: boolean; now: boolean }, pick: () => void, name = label) => (
     <button key={key} type="button" tabIndex={on.focus ? 0 : -1} aria-label={name} aria-pressed={on.chosen} aria-current={on.now ? 'date' : undefined} onClick={pick} className={`cal-cell ${view === 'days' ? 'aspect-square' : 'py-2.5'}`}>{label}</button>
   )
-  const move = 'grid size-8 place-content-center border border-line text-accent hover:border-accent hover:bg-accent-soft'
+  const move = 'bevel grid size-8 place-content-center border border-line text-accent hover:border-accent hover:bg-accent-soft'
   return (
     <>
       <div className="mb-2 flex items-center gap-2">
@@ -141,7 +141,7 @@ function Wheel({ label, count, value, onChange, first }: { label: string; count:
   return (
     <div>
       <p aria-hidden className="mb-1 text-center font-display text-xs text-muted">{label}</p>
-      <div ref={list} role="listbox" aria-label={label} tabIndex={0} aria-activedescendant={value === null ? undefined : `${label}-${value}`} onKeyDown={onKeyDown} className="relative h-44 overflow-y-auto border border-line text-center text-sm tabular-nums [scrollbar-width:none]">
+      <div ref={list} role="listbox" aria-label={label} tabIndex={0} aria-activedescendant={value === null ? undefined : `${label}-${value}`} onKeyDown={onKeyDown} className="bevel relative h-44 overflow-y-auto border border-line text-center text-sm tabular-nums [scrollbar-width:none]">
         {Array.from({ length: count }, (_, i) => <div key={i} id={`${label}-${i}`} role="option" aria-selected={i === value} onClick={() => onChange(i)} className="cal-cell cursor-pointer py-1">{String(i).padStart(2, '0')}</div>)}
       </div>
     </div>
