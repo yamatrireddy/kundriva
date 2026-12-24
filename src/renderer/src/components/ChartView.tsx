@@ -1,10 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { X } from 'lucide-react'
+import { lazy, Suspense, useState } from 'react'
 import { create } from 'zustand'
 import { chartDrawing, type ChartItem, type ChartStyle } from '@engine/report/chartGeometry'
 import { GRAHA_NAMES } from '@engine/names'
 import { useApp } from '../lib/store'
-import { WindowControls } from './TitleBar'
+import { LargeModel, ViewKeys } from './ModelFrame'
 import { Loading } from './ui'
 
 const ChartModel = lazy(() => import('./ChartModel'))
@@ -27,12 +26,10 @@ export function ChartView(chart: Chart) {
   )
   return (
     <figure className="w-full max-w-md">
-      <div role="group" aria-label="Chart view" className="mb-2 flex justify-end gap-1.5">
-        {([[false, '2D chart'], [true, '3D model']] as const).map(([on, name]) => <button key={name} type="button" aria-pressed={model === on} onClick={() => setModel(on)} className="view-key">{name}</button>)}
-      </div>
+      <ViewKeys label="Chart view" flat="2D chart" model={model} onChange={setModel} />
       {model ? <div className="aspect-square w-full">{!large && stage(() => setLarge(true))}</div> : <Flat {...chart} spoken={spoken} />}
       <figcaption className="mt-2 text-center text-sm text-muted">{caption}</figcaption>
-      {large && <Large title={caption} onClose={() => setLarge(false)}>{stage()}</Large>}
+      {large && <LargeModel title={caption} onClose={() => setLarge(false)}>{stage()}</LargeModel>}
     </figure>
   )
 }
@@ -50,19 +47,5 @@ function Flat({ style, ascSign, items, spoken }: Chart & { spoken: string }) {
         ))}
       </g>
     </svg>
-  )
-}
-
-/** The model over the whole window. Esc closes it. */
-function Large({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => { ref.current?.showModal() }, [])
-  return (
-    <dialog ref={ref} aria-label={title} onClose={onClose} className="holo-window">
-      {children}
-      <p className="glow pointer-events-none absolute inset-x-0 top-3 text-center font-display text-lg text-accent">{title}</p>
-      <button type="button" className="hud-key absolute bottom-3 left-3 w-auto gap-2 px-3 font-display" onClick={() => ref.current?.close()}><X size={16} aria-hidden />Close 3D view</button>
-      <WindowControls className="absolute top-0 right-0" />
-    </dialog>
   )
 }

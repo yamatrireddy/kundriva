@@ -99,6 +99,7 @@ export const inputSchemas = {
   'panchang:day': z.strictObject({ date: isoDate, place: placeSchema }),
   'panchang:month': z.strictObject({ year: z.number().int().min(1800).max(2100), month: z.number().int().min(1).max(12), place: placeSchema }),
   'sky:now': none,
+  'rashifal:day': z.strictObject({ date: isoDate, place: placeSchema }),
   'places:countries': none,
   'places:search': z.strictObject({ query: z.string().max(120), country: z.string().regex(/^[A-Z]{2}$/).optional() }),
   'reports:generate': z.discriminatedUnion('kind', [

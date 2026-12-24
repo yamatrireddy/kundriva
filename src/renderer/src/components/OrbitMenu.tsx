@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import { SCREEN_MENU, SCREEN_NAMES, useApp, type Route } from '../lib/store'
 import { Assistant } from './Assistant'
-import { Glyph, LabelsGlyph, NavIcon } from './HudIcons'
+import { NavIcon } from './HudIcons'
 
 const SLOTS = 6
 /** How far a slot bends in from the window's edge, from 0 in the middle to 1 at the ends. The drawn line has the same curve. */
@@ -10,7 +10,7 @@ const LINE = 'M100 0Q-100 500 100 1000'
 
 /** Main menu: the screens on two arcs, left and right of the page, with the assistant's core between them at the bottom. */
 export function OrbitMenu({ compact }: { compact: boolean }) {
-  const { route, go, saveSettings } = useApp()
+  const { route, go } = useApp()
   const items = (screens: Route[]) => screens.map((s, i) => (
     <li key={s} style={place(i)}>
       <button type="button" className="orbit-node" aria-current={route === s ? 'page' : undefined} onClick={() => go(s)}>
@@ -28,17 +28,7 @@ export function OrbitMenu({ compact }: { compact: boolean }) {
     <div className="orbit" data-compact={compact || undefined}>
       <nav aria-label="Main">
         <div className="arc arc-left">{line}<ul>{items(SCREEN_MENU.slice(0, SLOTS))}</ul></div>
-        <div className="arc arc-right">{line}
-          <ul>
-            {items(SCREEN_MENU.slice(SLOTS))}
-            {/* The last slot shows or hides the labels. */}
-            <li style={place(SLOTS - 1)}>
-              <button type="button" className="orbit-node" onClick={() => void saveSettings({ navCollapsed: !compact })}>
-                <Glyph><LabelsGlyph off={compact} /></Glyph><span className="orbit-label">{compact ? 'Show labels' : 'Hide labels'}</span>
-              </button>
-            </li>
-          </ul>
-        </div>
+        <div className="arc arc-right">{line}<ul>{items(SCREEN_MENU.slice(SLOTS))}</ul></div>
       </nav>
       <Assistant />
     </div>

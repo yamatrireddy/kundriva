@@ -6,7 +6,7 @@ export const CHANNELS = [
   'kundali:get', 'lalkitab:get', 'lalkitab:varshphal', 'varshphal:tajika',
   'matching:run', 'matching:list', 'matching:delete',
   'panchang:day', 'panchang:month',
-  'sky:now',
+  'sky:now', 'rashifal:day',
   'places:countries', 'places:search',
   'reports:generate', 'reports:list', 'reports:save', 'reports:delete',
   'rulesets:list', 'rulesets:activate', 'rulesets:import', 'rulesets:exportTemplate', 'rulesets:delete',

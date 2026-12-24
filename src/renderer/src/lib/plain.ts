@@ -1,5 +1,6 @@
 import type { Panchang } from '@engine/panchang'
 import type { Graha } from '@engine/astro/ephemeris'
+import type { SignReading } from '@engine/rashifal'
 import type { DashaPeriod } from '@engine/dasha/vimshottari'
 import { GRAHA_NAMES, SIGNS, SIGNS_EN } from '@engine/names'
 import { toLocal } from '@engine/astro/time'
@@ -50,3 +51,7 @@ export function periodLine([maha, antar]: DashaPeriod[], tz: string): string | n
 
 export const matchLine = (a: string, b: string, total: number) =>
   `${a} and ${b} score ${total} out of 36. ${total >= 18 ? 'That meets' : 'That is below'} the traditional minimum of 18. The score compares only their Moon signs and birth stars.`
+
+export const scoreWord = (score: number) => ['A day to go slowly', 'A day for care', 'A mixed day', 'A good day', 'A very good day'][score - 1]!
+export const rashifalLine = (r: SignReading, day = 'Today') =>
+  `${day} for ${sign(r.sign)}: ${scoreWord(r.score).toLowerCase()}. ${r.summary} ${r.areas.map((a) => a.text).join(' ')}`

@@ -37,6 +37,7 @@ Press the glowing core at the bottom, or **Ctrl+J**, and say what you want withi
 | "Open Panchang", "Show Dasha", "Lal Kitab", "Settings" | Opens a screen |
 | "What is today's tithi?", "When is Rahu Kaal tomorrow?", "When is sunset?", "Is it a good time now?" | Answers for your default place, today or tomorrow |
 | "What is my Moon sign?", "What is the birth star of Asha?", "Which Dasha is running now?", "Please explain my chart" | Answers for the person you name, or the selected one |
+| "What is my horoscope today?", "What is the horoscope for Leo tomorrow?", "Aries horoscope" | Reads the rashifal for your Moon sign, a person or a sign |
 | "New Kundali" | Opens an empty birth form |
 | "Open Asha" | Shows a saved person, on the current screen when it shows people |
 | "Today's briefing", "Repeat that", "Stop", "Mute" | Controls the voice |
@@ -51,7 +52,7 @@ Speech is understood on your computer. Sound is never saved or sent. Commands ca
 
 Kundriva opens filling the screen and draws its own title bar. Drag it to move the window, double-click it to maximize, and use the three buttons on the right to minimize, maximize and close.
 
-The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll with the wheel, touchpad or the Page Up, Page Down and arrow keys, without a visible scrollbar, and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
+The menu stands on two arcs at the left and right of the page, one button for each screen. The assistant's core is between them at the bottom. The open screen's button is lit. **Hide labels** in the app bar leaves only the icons and more room for the page; a name then appears when you point at its icon. Pages scroll with the wheel, touchpad or the Page Up, Page Down and arrow keys, without a visible scrollbar, and fade out behind the core. The line at the bottom shows the ayanamsa and default place that calculations use.
 
 The app bar at the top is always available. It has no background of its own, and its controls float over the scene. Search people and screens with **Ctrl+K**, start a **New Kundali**, or switch between light and dark. The **system menu** at its right end holds profiles, reports, settings, the theme and the exit. The app opens in the dark, deep-space display. Behind it, the nine grahas circle a wheel of the twelve rashis and twenty-seven nakshatras. This is decoration: for real positions, see the dial on the Dashboard. If your computer is set to reduce motion, the background and all animations stand still.
 
@@ -66,9 +67,12 @@ The app bar at the top is always available. It has no background of its own, and
 | Varshphal | Annual charts, Vedic (Tajika) and Lal Kitab shown separately |
 | Kundali Matching | Choose saved profiles or enter new birth details for either person. Ashtakoota score out of 36, with Mangal Dosha reported separately |
 | Panchang | Day and month views for any place |
+| Rashifal | The day for each of the twelve rashis, with work, money, love and health |
 | Saved Profiles | Search, edit and delete people |
 | Reports | PDF reports you created |
 | Settings | Calculation options, rules, backup, export and deletion |
+
+**Rashifal** opens with the Moon sign of the selected person; click any other rashi to read it. Each one has a detailed figure that you can see as a **3D model** or a **Picture**. The reading is calculated on your computer from where the grahas stand at sunrise in your default place, counted from the Moon sign (gochar). The Moon sets the text for the day, and two other grahas raise or lower each area. The table at the end shows every graha that was counted. The colour and number belong to the graha that supports the sign that day. The readings use the common gochar houses without vedha, are the same for everyone with that Moon sign, and are written for Kundriva, so they differ from those on websites.
 
 Rashis are shown with their figures. The Vedic Astrology screen begins with the rising sign, Sun sign and Moon sign.
 

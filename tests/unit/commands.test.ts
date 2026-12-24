@@ -9,7 +9,7 @@ const said = (text: string, conf = 1) => ({ text, result: text.split(' ').map((w
 describe('voice commands', () => {
   it('gives every screen a phrase the model can hear', () => {
     const routes = new Set([...v.meaning.values()].flat().flatMap((a) => (a.do === 'open' ? [a.route] : [])))
-    expect(routes.size).toBe(11)
+    expect(routes.size).toBe(12)
     for (const p of v.phrases) for (const w of p.split(' ')) expect(words.has(w), p).toBe(true)
   })
   it('never lets one phrase mean two screens', () => {
@@ -41,6 +41,18 @@ describe('voice commands', () => {
     expect(ask('what is the moon sign of ravi')).toHaveLength(2)
     expect(interpret(said("jarvis what is today's tidy"), v, true)).toEqual([{ do: 'ask', topic: 'tithi' }])
     expect(interpret(said("what is today's tidy"), v, true)).toBeNull()
+  })
+  it('gives the rashifal for a sign, a person or the selected one', () => {
+    const ask = (t: string) => interpret(said(t), v, false)
+    expect(ask('what is my horoscope today')).toEqual([{ do: 'ask', topic: 'rashifal' }])
+    expect(ask('what is the horoscope for leo')).toEqual([{ do: 'ask', topic: 'rashifal', sign: 4 }])
+    expect(ask('what is the horoscope for leo tomorrow')).toEqual([{ do: 'ask', topic: 'rashifal', sign: 4, tomorrow: true }])
+    expect(ask('what is the horoscope of asha')).toEqual([{ do: 'ask', topic: 'rashifal', id: 'a' }])
+    expect(ask("open today's horoscope")).toEqual([{ do: 'open', route: 'rashifal' }])
+    expect(ask('new horoscope')).toEqual([{ do: 'open', route: 'generate' }])
+    expect(ask('what is the birth star of leo')).toBeNull()
+    const signs = new Set([...v.meaning.values()].flat().flatMap((a) => (a.do === 'ask' && a.sign !== undefined ? [a.sign] : [])))
+    expect(signs.size).toBe(12)
   })
   it('never answers for today when tomorrow was asked', () => {
     for (const t of ["what is tomorrow's tidy", 'what is the tidy tomorrow', 'when is ragu call tomorrow', 'how is tomorrow', 'tell me about tomorrow', 'what is the tidy for tomorrow']) {

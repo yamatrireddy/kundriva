@@ -1,3 +1,4 @@
+import { SIGNS } from '@engine/names'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -139,6 +140,15 @@ describe('calculations', () => {
     expect(count('panchang_results')).toBe(1)
     const r = await dispatch(h, 'panchang:day', { date: '2026-12-22', place: { ...place, latitude: 80 } })
     expect(r).toMatchObject({ ok: false, error: { code: 'CALCULATION' } })
+  })
+  it('gives a rashifal for all twelve signs, also where the Sun does not rise', async () => {
+    const place = { placeName: 'Pune', latitude: 18.52, longitude: 73.86, timezone: 'Asia/Kolkata' }
+    const r = await h['rashifal:day']({ date: '2026-12-24', place })
+    expect(r.signs.map((s) => s.sign)).toEqual(Array.from({ length: 12 }, (_, i) => i))
+    const p = await h['panchang:day']({ date: '2026-12-24', place })
+    expect(r.at).toBe(p.sunrise)
+    expect(SIGNS[r.moonSign]).toBe(p.moonSign)
+    expect((await h['rashifal:day']({ date: '2026-12-24', place: { ...place, latitude: 80 } })).signs).toHaveLength(12)
   })
   it('escapes names in every report', async () => {
     const a = await h['profiles:create'](person)

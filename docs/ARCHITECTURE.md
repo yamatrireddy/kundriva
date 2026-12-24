@@ -26,7 +26,11 @@ There is no server. `packages/engine` imports only `astronomy-engine` and `zod`,
 
 ## Charts
 
-`chartGeometry.ts` holds the layout for the flat chart, the PDF reports and the 3D model. `lib/chart3d.ts` draws the model with Three.js (MIT, see `src/renderer/public/three-LICENSE.txt`), which is bundled and loaded only when the model is first shown. If WebGL is missing, the flat chart returns with a notice. `lib/rashi.ts` holds the rashi figures as paths, used by both the icons and the model.
+`chartGeometry.ts` holds the layout for the flat chart, the PDF reports and the 3D model. `lib/chart3d.ts` draws the model, and `lib/rashi3d.ts` the model of a single rashi, on the stage in `lib/stage3d.ts`, with Three.js (MIT, see `src/renderer/public/three-LICENSE.txt`), which is bundled and loaded only when the model is first shown. If WebGL is missing, the flat chart returns with a notice. `lib/rashiArt.ts` holds the twelve rashi drawings as cut shapes with mandala lace. The icons, the chart tiles and the picture view come from these shapes. The 3D figures are sculpted separately: `lib/rashiSculpture.ts` describes each rashi as soft solids, `lib/sculpt.ts` melts and carves them into one skin, with finer cells at faces and hands, the run of the hair and the depth of each crevice, and `lib/castWorker.ts` does this in a worker so that the screen stays responsive. A finished figure is kept until the app closes. `lib/rashi3d.ts` gives the skin its metal, hair grain, scales, engraving and light. `RashiSprite` places the drawings in the page once, and every icon refers to them.
+
+## Rashifal
+
+`packages/engine/src/rashifal` counts the grahas at sunrise from each of the twelve signs (gochar). The Moon's house selects the text and moves every area up or down by one; two further grahas per area add or take one. Areas run from 1 to 5, and the overall score is their mean. The channel `rashifal:day` returns all twelve signs and keeps them in memory only.
 
 ## Voice commands
 

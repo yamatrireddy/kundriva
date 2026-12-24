@@ -26,7 +26,7 @@ test('the window has its own title bar and no system menu', async ({ run: { page
 
 test('the menu stands left and right of the page and the header has no bar', async ({ run: { page, app } }) => {
   const menu = page.getByRole('navigation', { name: 'Main' })
-  const names = ['Dashboard', 'Generate Kundali', 'Vedic Astrology', 'Lal Kitab', 'Kundali Matching', 'Panchang', 'Dasha', 'Varshphal', 'Saved Profiles', 'Reports', 'Settings']
+  const names = ['Dashboard', 'Generate Kundali', 'Vedic Astrology', 'Lal Kitab', 'Kundali Matching', 'Panchang', 'Rashifal', 'Dasha', 'Varshphal', 'Saved Profiles', 'Reports', 'Settings']
   const gaps = () => menu.evaluate((n) => { const b = [...n.querySelectorAll('button')].map((x) => x.getBoundingClientRect()); return Math.min(...b.map((r) => Math.min(r.left, r.top, innerWidth - r.right, innerHeight - r.bottom))) })
   for (const name of names) {
     await nav(page, name)

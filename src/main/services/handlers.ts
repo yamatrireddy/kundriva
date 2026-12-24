@@ -12,6 +12,7 @@ import { analyseLalKitab, lalKitabVarshphal, toLalKitabChart, type LalKitabChart
 import { ruleSetSchema, type LalKitabRuleSet } from '@engine/lalkitab/schema'
 import type { KundaliMatch } from '@engine/matching/ashtakoota'
 import type { DaySummary, Panchang } from '@engine/panchang'
+import type { Rashifal } from '@engine/rashifal'
 import type { TajikaYear } from '@engine/varshphal/tajika'
 import type { Calculator } from '../calc/tasks'
 import { integrityProblems, removeDatabaseFiles, type DatabaseHolder } from '../db/database'
@@ -222,6 +223,12 @@ export function createHandlers(deps: Deps) {
       if (!r.ok) throw new AppError('CALCULATION', r.reason)
       repo.savePanchang(h, i.date, r.value)
       return r.value
+    },
+    'rashifal:day': async (i): Promise<Rashifal> => {
+      const s = repo.getSettings()
+      const { timezone, latitude, longitude } = i.place
+      const task = { date: i.date, timezone, loc: { latitude, longitude }, cfg: calcConfig(s), panchang: panchangConfig(s) }
+      return cached(hash('rashifal', task), () => deps.calc('rashifal', task))
     },
     'panchang:month': async (i): Promise<DaySummary[]> => {
       const cfg = panchangConfig(repo.getSettings())

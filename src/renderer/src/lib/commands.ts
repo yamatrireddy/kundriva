@@ -1,13 +1,14 @@
+import { SIGNS_EN } from '@engine/names'
 import type { Route } from './store'
 
 /**
  * What can be said, and what it means. Commands only open, show, read or change the display.
  * Nothing that saves, sends, exports or deletes can be started by voice.
  */
-export type Topic = 'tithi' | 'star' | 'rahu' | 'sunrise' | 'sunset' | 'goodTime' | 'day' | 'today' | 'time' | PersonTopic
+export type Topic = 'tithi' | 'star' | 'rahu' | 'sunrise' | 'sunset' | 'goodTime' | 'day' | 'today' | 'time' | 'rashifal' | PersonTopic
 type PersonTopic = 'rising' | 'moon' | 'birthStar' | 'period' | 'chart'
-/** `id` names a person for questions about a birth chart. Without it the selected person is meant. */
-export interface Question { topic: Topic; tomorrow?: boolean; id?: string }
+/** `id` names a person for questions about a birth chart. Without it the selected person is meant. `sign` names a rashi for the rashifal. */
+export interface Question { topic: Topic; tomorrow?: boolean; id?: string; sign?: number }
 export type Action =
   | { do: 'open'; route: Route; id?: string }
   | { do: 'person'; id: string }
@@ -28,8 +29,9 @@ const SCREENS: [Route, string[]][] = [
   ['generate', ['new chart', 'new horoscope', 'new profile', 'birth details', ...each(KUNDALI, (k) => `new ${k}`), ...each(KUNDALI, (k) => `generate ${k}`), ...each(KUNDALI, (k) => `create ${k}`)]],
   ['matching', ['matching', 'marriage matching', 'match making', ...each(KUNDALI, (k) => `${k} matching`)]],
   ['lalkitab', ['red book', ...LAL_KITAB]],
-  ['vedic', ['astrology', 'chart', 'horoscope', 'birth chart', 'veda astrology', 'various astrology', ...KUNDALI]],
+  ['vedic', ['astrology', 'chart', 'birth chart', 'veda astrology', 'various astrology', ...KUNDALI]],
   ['panchang', ['calendar', ...PANCHANG]],
+  ['rashifal', ['horoscope', 'horoscopes', 'daily horoscope', 'predictions', 'forecast', 'rushing fall', 'rash fall']],
   ['dasha', ['periods', 'planetary periods', ...DASHA]],
   ['varshphal', ['annual chart', 'yearly chart', ...VARSHPHAL]],
   ['profiles', ['profiles', 'saved profiles', 'people', 'family']],
@@ -61,11 +63,12 @@ const TOPICS: [Topic, string[]][] = [
   ['rising', ['rising sign', 'ascendant', 'laguna', 'lagoon', 'lag now']],
   ['moon', ['moon sign']],
   ['birthStar', ['birth star', 'birth not sure', 'birth not shut']],
+  ['rashifal', ['horoscope', 'daily horoscope', 'prediction', 'forecast', 'rushing fall', 'rash fall']],
   ['period', ['running period', 'current period', 'period', 'life period', ...DASHA]],
 ]
 const ASK = ['what is', "what's", 'what is the', "what's the", 'what is my', 'what are the', "what is today's", "what is tomorrow's", 'when is', 'when is the', "when is today's", 'which', 'which is the', 'tell me', 'tell me the', 'tell me my', "tell me today's"]
-const DATED = new Set<Topic>(['tithi', 'star', 'rahu', 'sunrise', 'sunset', 'goodTime', 'day', 'today'])
-const PERSONAL = new Set<Topic>(['rising', 'moon', 'birthStar', 'period', 'chart'])
+const DATED = new Set<Topic>(['tithi', 'star', 'rahu', 'sunrise', 'sunset', 'goodTime', 'day', 'today', 'rashifal'])
+const PERSONAL = new Set<Topic>(['rising', 'moon', 'birthStar', 'period', 'chart', 'rashifal'])
 /** Whole questions that do not follow the pattern above. */
 const QUESTIONS: [Topic, string[]][] = [
   ['time', ['what time is it', "what's time is it", "what's the time now", 'what is the time now']],
@@ -85,7 +88,7 @@ const VERBS = ['open', 'show', 'show me', 'go to', 'open the', 'show the', 'go t
 /** Shown to the user, in the words they would use. */
 export const EXAMPLES: [string, string][] = [
   ['What is today’s tithi?', 'also nakshatra, sunrise, sunset and the date'], ['When is Rahu Kaal tomorrow?', 'today or tomorrow'], ['Is it a good time now?', 'good and avoided times'], ['What is the Moon sign of Asha?', 'also rising sign, birth star and Dasha'], ['Please explain my chart', 'the selected person'],
-  ['Please open Panchang', 'any screen by name'], ['New Kundali', 'an empty birth form'], ['Open Asha', 'a saved person'], ['Today’s briefing', 'tithi, nakshatra and Rahu Kaal'],
+  ['Please open Panchang', 'any screen by name'], ['What is the horoscope for Leo?', 'today or tomorrow, any sign or person'], ['New Kundali', 'an empty birth form'], ['Open Asha', 'a saved person'], ['Today’s briefing', 'tithi, nakshatra and Rahu Kaal'],
   ['Repeat that', 'the last answer'], ['Stop', 'ends the voice'], ['Dark mode or light mode', 'the display'], ['Scroll down or scroll up', 'the open screen'], ['Hide the menu', 'hides or shows the menu labels'], ['Mute', 'turns the voice off'],
 ]
 
@@ -158,6 +161,15 @@ export function vocabulary(people: Person[], words: ReadonlySet<string>): Vocabu
     if (i < old) { meaning.delete(phrase); rank.set(phrase, i) }
     if (i <= old) add(phrase, { do: 'person', id: p.id })
   }
+  // "horoscope for leo", "leo horoscope". Signs the model does not know are matched by sound. A person of the same name wins.
+  SIGNS_EN.forEach((name, sign) => {
+    const w = name.toLowerCase()
+    const topic = { do: 'ask', topic: 'rashifal', sign } as const
+    for (const heard of words.has(w) ? [w] : heardAs(name, words).slice(0, 4)) {
+      for (const v of ['of', 'for']) if (!meaning.has(`${v} ${heard}`)) add(`${v} ${heard}`, topic)
+      for (const v of ['', ...ASK, ...VERBS]) add(`${v} ${heard} horoscope`.trim(), { ...topic, ...(v.includes('tomorrow') ? { tomorrow: true } : {}) })
+    }
+  })
   return { phrases: [...meaning.keys()], meaning }
 }
 
@@ -182,8 +194,10 @@ function understand(text: string, v: Vocabulary): Action[] | null {
     const what = people && understand(text.slice(0, who.index), v)
     const [a] = what ?? []
     if (!people || !a) return null
-    if (a.do === 'ask' && PERSONAL.has(a.topic)) return people.flatMap((p) => (p.do === 'person' ? [{ ...a, id: p.id }] : []))
-    if (a.do === 'open') return people.flatMap((p) => (p.do === 'person' ? [{ ...a, id: p.id }] : []))
+    // A sign can be named only for the rashifal.
+    const named = (sign: boolean) => { const all = people.flatMap((p): Action[] => (p.do === 'person' ? [{ ...a, id: p.id } as Action] : sign ? [p] : [])); return all.length ? all : null }
+    if (a.do === 'ask' && PERSONAL.has(a.topic)) return named(a.topic === 'rashifal')
+    if (a.do === 'open') return named(a.route === 'rashifal')
     return null
   }
   const back = drop(AFTER, text, false)
@@ -205,6 +219,6 @@ export function interpret(h: Heard, v: Vocabulary, needWake: boolean): Action[] 
   return /^(of|for) /.test(text) ? null : understand(text, v)
 }
 /** Joins between the parts of a sentence. The engine combines them with the phrases by itself. */
-const GLUE = [...BEFORE.flatMap((b) => [b, ...['open', 'show me', 'tell me', 'explain'].map((x) => `${b} ${x}`)]), ...AFTER, 'tomorrow', 'for tomorrow', ...['moon sign', 'rising sign', 'birth star', 'chart', 'birth chart', 'period'].flatMap((x) => [`${x} of`, `${x} for`])]
+const GLUE = [...BEFORE.flatMap((b) => [b, ...['open', 'show me', 'tell me', 'explain'].map((x) => `${b} ${x}`)]), ...AFTER, 'tomorrow', 'for tomorrow', ...['moon sign', 'rising sign', 'birth star', 'chart', 'birth chart', 'period', 'horoscope'].flatMap((x) => [`${x} of`, `${x} for`])]
 /** The phrase list for the engine. `[unk]` catches everything else. */
 export const grammarOf = (v: Vocabulary, wake: boolean) => JSON.stringify([...v.phrases, ...GLUE, ...WAKE, ...(wake ? v.phrases.map((p) => `${WAKE[0]} ${p}`) : []), '[unk]'])

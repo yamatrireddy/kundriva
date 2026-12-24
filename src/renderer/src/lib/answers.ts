@@ -4,7 +4,7 @@ import { buildKundali } from '@engine/vedic/kundali'
 import { call } from './api'
 import type { Question } from './commands'
 import { todayIn } from './format'
-import { birthLine, clock, dayLine, dayOf, periodLine, rahuKaal, sign, starLine, tithiLine } from './plain'
+import { birthLine, clock, dayLine, dayOf, periodLine, rahuKaal, rashifalLine, sign, starLine, tithiLine } from './plain'
 import { useApp } from './store'
 
 /** Answers a spoken question from the same calculations the screens use. */
@@ -30,6 +30,16 @@ export async function answer(q: Question): Promise<string> {
   }
 
   const today = todayIn(place.timezone)
+  if (q.topic === 'rashifal') {
+    let of = q.sign
+    if (of === undefined) {
+      const p = profiles.find((x) => x.id === (q.id ?? profileId))
+      if (!p) return 'Please name a sign, for example “horoscope for Leo”, or add birth details first.'
+      of = buildKundali((await call('kundali:get', { profileId: p.id })).raw).planets[1]!.sign
+    }
+    const all = await call('rashifal:day', { date: q.tomorrow ? addDays(today, 1) : today, place })
+    return rashifalLine(all.signs[of]!, q.tomorrow ? 'Tomorrow' : 'Today')
+  }
   const p = await call('panchang:day', { date: q.tomorrow ? addDays(today, 1) : today, place })
   const day = q.tomorrow ? 'Tomorrow' : 'Today'
   switch (q.topic) {

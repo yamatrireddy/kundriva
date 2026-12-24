@@ -5,7 +5,7 @@ import { useListen } from '../lib/listen'
 import { SCREEN_NAMES, useApp, type Route } from '../lib/store'
 import { hush, refreshVoices } from '../lib/voice'
 import { Combobox } from './Combobox'
-import { VoiceIcon } from './HudIcons'
+import { LabelsGlyph, VoiceIcon } from './HudIcons'
 import { MenuButton } from './Popover'
 
 const icon = 'hud-key'
@@ -28,6 +28,7 @@ export function AppBar({ screens }: { screens: { id: Route; label: string }[] })
     ...screens.filter((s) => s.label.toLowerCase().includes(q)).map((s) => ({ key: s.id, label: s.label, detail: 'Screen', open: () => go(s.id) })),
   ]
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+  const labels = settings.navCollapsed ? 'Show labels' : 'Hide labels'
   const voice = settings.voice ? 'Mute voice' : 'Unmute voice'
   return (
     <header className="grid h-14 shrink-0 grid-cols-[1fr_minmax(0,28rem)_1fr] items-center gap-4 px-4">
@@ -37,6 +38,7 @@ export function AppBar({ screens }: { screens: { id: Route; label: string }[] })
           onPick={(i) => { setText(''); input.current?.blur(); hits[i]!.open() }} onCancel={() => setText('')} empty={q ? 'No person or screen matches.' : null} />
       </div>
       <div className="flex items-center justify-end gap-2">
+      <button type="button" className={icon} aria-label={labels} title={labels} onClick={() => void saveSettings({ navCollapsed: !settings.navCollapsed })}><svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-none stroke-current" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round"><LabelsGlyph off={settings.navCollapsed} /></svg></button>
       <button type="button" className={icon} aria-label={voice} title={voice} onClick={() => { hush(); refreshVoices(); void saveSettings({ voice: !settings.voice }) }}><VoiceIcon on={settings.voice} /></button>
       <button type="button" className={icon} aria-label={dark ? 'Use light theme' : 'Use dark theme'} title={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => void saveSettings({ theme: dark ? 'light' : 'dark' })}>{dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}</button>
       <button type="button" onClick={() => go('generate')} className="inline-flex items-center gap-1.5 glow-box bevel bg-accent px-3.5 py-1.5 font-display text-[15px] font-medium tracking-[0.03em] whitespace-nowrap text-accent-ink hover:brightness-110"><Plus size={16} aria-hidden />New Kundali</button>

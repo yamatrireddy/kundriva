@@ -9,6 +9,7 @@ import { buildKundali, computeChart, planetIn, type RawChart } from '@engine/ved
 import { analyseVedic, sadeSati } from '@engine/vedic/analysis'
 import { matchKundalis } from '@engine/matching/ashtakoota'
 import { tajikaYear } from '@engine/varshphal/tajika'
+import { rashifal } from '@engine/rashifal'
 import { parsePlaces, searchPlaces, type PlaceIndex } from '@engine/places'
 
 export interface BirthMoment extends GeoLocation {
@@ -40,6 +41,18 @@ export const tasks = {
       return { ok: true as const, value: calculatePanchang(p.date, p.timezone, p.loc, p.cfg) }
     } catch (e) {
       if (e instanceof NoSunriseError) return { ok: false as const, reason: e.message }
+      throw e
+    }
+  },
+  rashifal(p: { date: string; timezone: string; loc: GeoLocation; cfg: CalcConfig; panchang: PanchangConfig }) {
+    const noon = localToUtc(p.date, '12:00', p.timezone).ms
+    const weekday = new Date(`${p.date}T00:00:00Z`).getUTCDay()
+    try {
+      const day = calculatePanchang(p.date, p.timezone, p.loc, p.panchang)
+      return rashifal(day.sunrise, day.nextSunrise, weekday, p.cfg)
+    } catch (e) {
+      // Without a sunrise, near the poles, the day is taken from six in the morning.
+      if (e instanceof NoSunriseError) return rashifal(noon - DAY_MS / 4, noon + DAY_MS * 0.75, weekday, p.cfg)
       throw e
     }
   },

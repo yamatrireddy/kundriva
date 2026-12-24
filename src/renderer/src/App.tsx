@@ -6,6 +6,7 @@ import { Caption, CommandHelp } from './components/Assistant'
 import { Boot } from './components/Boot'
 import { Backdrop } from './components/Backdrop'
 import { OrbitMenu } from './components/OrbitMenu'
+import { RashiSprite } from './components/RashiIcon'
 import { StatusBar } from './components/StatusBar'
 import { TitleBar } from './components/TitleBar'
 import { Button, ErrorNote, Loading } from './components/ui'
@@ -20,6 +21,7 @@ const NAV: { id: Route; label: string; page: ComponentType }[] = [
   { id: 'lalkitab', label: SCREEN_NAMES.lalkitab, page: lazy(() => import('./pages/LalKitab')) },
   { id: 'vedic', label: SCREEN_NAMES.vedic, page: lazy(() => import('./pages/Vedic')) },
   { id: 'panchang', label: SCREEN_NAMES.panchang, page: lazy(() => import('./pages/Panchang')) },
+  { id: 'rashifal', label: SCREEN_NAMES.rashifal, page: lazy(() => import('./pages/Rashifal')) },
   { id: 'dasha', label: SCREEN_NAMES.dasha, page: lazy(() => import('./pages/Dasha')) },
   { id: 'varshphal', label: SCREEN_NAMES.varshphal, page: lazy(() => import('./pages/Varshphal')) },
   { id: 'profiles', label: SCREEN_NAMES.profiles, page: lazy(() => import('./pages/Profiles')) },
@@ -114,6 +116,7 @@ export function App() {
   const Page = NAV.find((n) => n.id === route)!.page
   return (
     <div className={`flex h-full flex-col ${entered ? 'scrim' : ''}`}>
+      <RashiSprite />
       <Backdrop dark={dark} />
       <TitleBar />
       <div className="min-h-0 flex-1">{entered ? shell() : <Boot onDone={() => { setWelcomed(true); setStarted(true) }} />}</div>

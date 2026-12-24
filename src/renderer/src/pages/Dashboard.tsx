@@ -49,7 +49,7 @@ export default function Dashboard() {
               <SkyDial sky={sky.data} timezone={place.timezone} />
               <dl className="text-sm">
                 {[{ k: 'Lagna', lon: sky.data.ascendant, retro: false }, ...sky.data.positions.map((x) => ({ k: GRAHA_NAMES[x.graha], lon: x.longitude, retro: x.speed < 0 && x.graha !== 'Rahu' && x.graha !== 'Ketu' }))].map(({ k, lon, retro }) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-line py-1 last:border-0"><dt className="text-muted">{k}</dt><dd className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums"><RashiIcon sign={Math.floor(lon / 30) % 12} className="size-5 text-accent" />{degreeIn(lon)}{retro && <span className="text-gold" title="Retrograde"> R</span>}</dd></div>
+                  <div key={k} className="flex justify-between gap-4 border-b border-line py-1 last:border-0"><dt className="text-muted">{k}</dt><dd className="flex items-center gap-1.5 font-medium whitespace-nowrap tabular-nums"><RashiIcon sign={Math.floor(lon / 30) % 12} className="size-6" />{degreeIn(lon)}{retro && <span className="text-gold" title="Retrograde"> R</span>}</dd></div>
                 ))}
               </dl>
             </div>
